@@ -1,0 +1,21 @@
+`include "disciplines.vams"
+module encode(qc0,qc1,qc2,qc3,qc4,qc5,qc6,qf0,qf1,qf2,qf3,qf4,qf5,qf6,qf7,qf8,qf9,qf10,qf11,qf12,qf13,qf14,qf15,qf16,qf17,qf18,qf19,qf20,qf21,qf22,qf23,qf24,qf25,qf26,qf27,qf28,qf29,qf30,reg,b0,b1,b2,b3,b4,b5,b6);
+inout qc0,qc1,qc2,qc3,qc4,qc5,qc6,qf0,qf1,qf2,qf3,qf4,qf5,qf6,qf7,qf8,qf9,qf10,qf11,qf12,qf13,qf14,qf15,qf16,qf17,qf18,qf19,qf20,qf21,qf22,qf23,qf24,qf25,qf26,qf27,qf28,qf29,qf30,reg,b0,b1,b2,b3,b4,b5,b6;
+electrical qc0,qc1,qc2,qc3,qc4,qc5,qc6,qf0,qf1,qf2,qf3,qf4,qf5,qf6,qf7,qf8,qf9,qf10,qf11,qf12,qf13,qf14,qf15,qf16,qf17,qf18,qf19,qf20,qf21,qf22,qf23,qf24,qf25,qf26,qf27,qf28,qf29,qf30,reg,b0,b1,b2,b3,b4,b5,b6;
+integer c,f,k;
+analog begin
+@(initial_step) k=0;
+@(cross(V(reg)-0.5,+1)) begin
+c=(V(qc0)>0.5)+(V(qc1)>0.5)+(V(qc2)>0.5)+(V(qc3)>0.5)+(V(qc4)>0.5)+(V(qc5)>0.5)+(V(qc6)>0.5);
+f=(V(qf0)>0.5)+(V(qf1)>0.5)+(V(qf2)>0.5)+(V(qf3)>0.5)+(V(qf4)>0.5)+(V(qf5)>0.5)+(V(qf6)>0.5)+(V(qf7)>0.5)+(V(qf8)>0.5)+(V(qf9)>0.5)+(V(qf10)>0.5)+(V(qf11)>0.5)+(V(qf12)>0.5)+(V(qf13)>0.5)+(V(qf14)>0.5)+(V(qf15)>0.5)+(V(qf16)>0.5)+(V(qf17)>0.5)+(V(qf18)>0.5)+(V(qf19)>0.5)+(V(qf20)>0.5)+(V(qf21)>0.5)+(V(qf22)>0.5)+(V(qf23)>0.5)+(V(qf24)>0.5)+(V(qf25)>0.5)+(V(qf26)>0.5)+(V(qf27)>0.5)+(V(qf28)>0.5)+(V(qf29)>0.5)+(V(qf30)>0.5);
+k=min(127,max(0,16*c+f-8));
+end
+I(b0)<+(V(b0)-transition(((k>>0)&1),4p,2p))/100;
+I(b1)<+(V(b1)-transition(((k>>1)&1),4p,2p))/100;
+I(b2)<+(V(b2)-transition(((k>>2)&1),4p,2p))/100;
+I(b3)<+(V(b3)-transition(((k>>3)&1),4p,2p))/100;
+I(b4)<+(V(b4)-transition(((k>>4)&1),4p,2p))/100;
+I(b5)<+(V(b5)-transition(((k>>5)&1),4p,2p))/100;
+I(b6)<+(V(b6)-transition(((k>>6)&1),4p,2p))/100;
+end
+endmodule

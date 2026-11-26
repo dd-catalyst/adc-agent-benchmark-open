@@ -1,0 +1,19 @@
+// Dynamic feed-forward select-and-latch for speculative quantization:
+// pair "a" evaluated U-(+Vd) (valid if sel=D_prev=1), pair "b" evaluated U+Vd (sel=0).
+// The already-valid sel steers the selected comparator directly into the latch.
+`include "constants.vams"
+`include "disciplines.vams"
+module sqsel(opa, ona, opb, onb, sel, q);
+  input opa, ona, opb, onb, sel; output q;
+  electrical opa, ona, opb, onb, sel, q;
+  parameter real td = 6e-12; parameter real tr = 4e-12; parameter real vdd = 1.0;
+  real x;
+  analog begin
+    @(initial_step) x = 0;
+    @(cross(V(opa)-0.5*vdd, +1)) if (V(sel) > 0.5*vdd) x = 1;
+    @(cross(V(ona)-0.5*vdd, +1)) if (V(sel) > 0.5*vdd) x = 0;
+    @(cross(V(opb)-0.5*vdd, +1)) if (V(sel) <= 0.5*vdd) x = 1;
+    @(cross(V(onb)-0.5*vdd, +1)) if (V(sel) <= 0.5*vdd) x = 0;
+    V(q) <+ transition(x*vdd, td, tr);
+  end
+endmodule

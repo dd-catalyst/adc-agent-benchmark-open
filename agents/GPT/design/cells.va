@@ -1,0 +1,37 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module track(a,h,clk);
+ inout a,h,clk; electrical a,h,clk;
+ parameter real ron=38, roff=1e11;
+ analog I(a,h) <+ V(a,h)*(1/roff+(1/ron-1/roff)*0.5*(1+tanh((V(clk)-0.5)/0.06)));
+endmodule
+module latch(p,n,ref,cm,clk,q);
+ inout p,n,ref,cm,clk,q; electrical p,n,ref,cm,clk,q;
+ parameter real td=9p, vos=0, cin=0.55f, cref=0.3f;
+ integer b;
+ analog begin
+  @(initial_step) b=0;
+  @(cross(V(clk)-0.5,+1)) b=(V(p,n)>=(V(ref,cm)+vos));
+  I(p,cm)<+cin*ddt(V(p,cm)); I(n,cm)<+cin*ddt(V(n,cm)); I(ref,cm)<+cref*ddt(V(ref,cm));
+  I(q)<+(V(q)-transition(b,td,2p))/90;
+ end
+endmodule
+module dac(q0,q1,q2,q3,q4,q5,q6,t0,t1,t2,t3,t4,t5,t6,t7,out);
+ inout q0,q1,q2,q3,q4,q5,q6,t0,t1,t2,t3,t4,t5,t6,t7,out;
+ electrical q0,q1,q2,q3,q4,q5,q6,t0,t1,t2,t3,t4,t5,t6,t7,out;
+ real v; integer c;
+ analog begin
+  c=(V(q0)>0.5)+(V(q1)>0.5)+(V(q2)>0.5)+(V(q3)>0.5)+(V(q4)>0.5)+(V(q5)>0.5)+(V(q6)>0.5);
+  case(c) 0:v=V(t0); 1:v=V(t1); 2:v=V(t2); 3:v=V(t3); 4:v=V(t4); 5:v=V(t5); 6:v=V(t6); default:v=V(t7); endcase
+  I(out)<+(V(out)-v)/80;
+ end
+endmodule
+module residue(p,n,d,cm,op,on);
+ inout p,n,d,cm,op,on; electrical p,n,d,cm,op,on;
+ parameter real gain=3.99, rout=200;
+ real r;
+ analog begin
+  r=min(0.44,max(-0.44,gain*(V(p,n)-V(d,cm))));
+  I(op,cm)<+(V(op,cm)-0.5*r)/rout; I(on,cm)<+(V(on,cm)+0.5*r)/rout;
+ end
+endmodule

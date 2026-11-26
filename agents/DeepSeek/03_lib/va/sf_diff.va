@@ -1,0 +1,42 @@
+// Differential unity-gain (source-follower-like) buffer with finite gain,
+// finite output resistance (RC bandwidth), input capacitance, output clipping
+// and power-gating enable.  Ideal-device (non-PDK) model.
+`include "constants.vams"
+`include "disciplines.vams"
+
+module sf_diff (vinp, vinm, outp, outm, en, vss);
+  input vinp, vinm, en;
+  output outp, outm;
+  electrical vinp, vinm, outp, outm, en, vss;
+
+  parameter real gain = 0.88;      // small-signal gain
+  parameter real vcm  = 0.5;       // output/input common mode
+  parameter real rout = 300.0;     // output resistance (ohm)
+  parameter real cout = 8e-15;     // output capacitance (F)
+  parameter real cin  = 2.0e-15;   // differential input capacitance (F)
+  parameter real vlo  = 0.10;      // output clip low
+  parameter real vhi  = 0.90;      // output clip high
+  parameter real vth  = 0.5;
+  parameter real smooth = 0.05;
+  parameter real iq   = 0.35e-3;   // quiescent current (annotation only)
+
+  real ena, vp, vm;
+  analog begin
+    ena = 0.5 * (1.0 + tanh((V(en) - vth) / smooth));
+    // differential input capacitance
+    I(vinp, vinm) <+ ddt(cin * (V(vinp) - V(vinm)));
+
+    vp = vcm + gain * (V(vinp) - vcm);
+    vm = vcm + gain * (V(vinm) - vcm);
+    if (vp > vhi) vp = vhi;
+    if (vp < vlo) vp = vlo;
+    if (vm > vhi) vm = vhi;
+    if (vm < vlo) vm = vlo;
+
+    // Thevenin output: ideal voltage behind rout, output cap to ground
+    I(outp, vss) <+ (ena * vp + (1.0 - ena) * 0.0 - V(outp)) / rout;
+    I(outm, vss) <+ (ena * vm + (1.0 - ena) * 0.0 - V(outm)) / rout;
+    I(outp, vss) <+ ddt(cout * V(outp));
+    I(outm, vss) <+ ddt(cout * V(outm));
+  end
+endmodule

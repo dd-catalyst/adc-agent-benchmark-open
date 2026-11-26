@@ -1,0 +1,9 @@
+{
+ "version":"pilot-0.3", "fs_hz":6000000000, "bits":7,
+ "source_ohms_per_side":25, "vppd":0.8, "amplitude_v_peak_diff":0.395,
+ "tone_samples":1024, "first_tone_cycle":8, "tone_bins":[197,511],
+ "ramp_samples":4096, "first_ramp_cycle":5, "strobe_ps":26,
+ "sndr_db":42, "sfdr_db":50, "dnl_lsb":1, "inl_lsb":1,
+ "reference":"adc35-reviewed-v1", "conditions":"deterministic nominal, evaluator TB",
+ "budget_unit":"completed or attempted public simulation cases", "budget":20
+}

@@ -1,0 +1,121 @@
+// Output retimer / alignment register bank (half-rate shift on phi1 and phi2 rising edges).
+`include "constants.vams"
+`include "disciplines.vams"
+module retimer(phi1, phi2, d0, d1, d2, d3, d4, d5, f0, f1, f2, f3, f4, f5, f6, q0, q1, q2, q3, q4, q5, qf0, qf1, qf2, qf3, qf4, qf5, qf6);
+  input phi1, phi2, d0, d1, d2, d3, d4, d5, f0, f1, f2, f3, f4, f5, f6; output q0, q1, q2, q3, q4, q5, qf0, qf1, qf2, qf3, qf4, qf5, qf6;
+  electrical phi1, phi2, d0, d1, d2, d3, d4, d5, f0, f1, f2, f3, f4, f5, f6, q0, q1, q2, q3, q4, q5, qf0, qf1, qf2, qf3, qf4, qf5, qf6;
+  parameter real tr = 5e-12; parameter real td = 10e-12; parameter real vdd = 1.0;
+  integer i;
+  real p0[0:7]; real o0;
+  real p1[0:7]; real o1;
+  real p2[0:7]; real o2;
+  real p3[0:7]; real o3;
+  real p4[0:7]; real o4;
+  real p5[0:7]; real o5;
+  real p6[0:7]; real o6;
+  real p7[0:7]; real o7;
+  real p8[0:7]; real o8;
+  real p9[0:7]; real o9;
+  real p10[0:7]; real o10;
+  real p11[0:7]; real o11;
+  real p12[0:7]; real o12;
+  analog begin
+    @(initial_step) begin
+      o0 = 0; for (i = 0; i < 8; i = i + 1) p0[i] = 0;
+      o1 = 0; for (i = 0; i < 8; i = i + 1) p1[i] = 0;
+      o2 = 0; for (i = 0; i < 8; i = i + 1) p2[i] = 0;
+      o3 = 0; for (i = 0; i < 8; i = i + 1) p3[i] = 0;
+      o4 = 0; for (i = 0; i < 8; i = i + 1) p4[i] = 0;
+      o5 = 0; for (i = 0; i < 8; i = i + 1) p5[i] = 0;
+      o6 = 0; for (i = 0; i < 8; i = i + 1) p6[i] = 0;
+      o7 = 0; for (i = 0; i < 8; i = i + 1) p7[i] = 0;
+      o8 = 0; for (i = 0; i < 8; i = i + 1) p8[i] = 0;
+      o9 = 0; for (i = 0; i < 8; i = i + 1) p9[i] = 0;
+      o10 = 0; for (i = 0; i < 8; i = i + 1) p10[i] = 0;
+      o11 = 0; for (i = 0; i < 8; i = i + 1) p11[i] = 0;
+      o12 = 0; for (i = 0; i < 8; i = i + 1) p12[i] = 0;
+    end
+    @(cross(V(phi1)-0.5*vdd, +1)) begin
+      for (i = 7; i > 0; i = i - 1) p0[i] = p0[i-1];
+      p0[0] = (V(d0) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p1[i] = p1[i-1];
+      p1[0] = (V(d1) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p2[i] = p2[i-1];
+      p2[0] = (V(d2) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p3[i] = p3[i-1];
+      p3[0] = (V(d3) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p4[i] = p4[i-1];
+      p4[0] = (V(d4) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p5[i] = p5[i-1];
+      p5[0] = (V(d5) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p6[i] = p6[i-1];
+      p6[0] = (V(f0) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p7[i] = p7[i-1];
+      p7[0] = (V(f1) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p8[i] = p8[i-1];
+      p8[0] = (V(f2) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p9[i] = p9[i-1];
+      p9[0] = (V(f3) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p10[i] = p10[i-1];
+      p10[0] = (V(f4) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p11[i] = p11[i-1];
+      p11[0] = (V(f5) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p12[i] = p12[i-1];
+      p12[0] = (V(f6) > 0.5*vdd) ? 1 : 0;
+    end
+    @(cross(V(phi2)-0.5*vdd, +1)) begin
+      for (i = 7; i > 0; i = i - 1) p0[i] = p0[i-1];
+      p0[0] = (V(d0) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p1[i] = p1[i-1];
+      p1[0] = (V(d1) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p2[i] = p2[i-1];
+      p2[0] = (V(d2) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p3[i] = p3[i-1];
+      p3[0] = (V(d3) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p4[i] = p4[i-1];
+      p4[0] = (V(d4) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p5[i] = p5[i-1];
+      p5[0] = (V(d5) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p6[i] = p6[i-1];
+      p6[0] = (V(f0) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p7[i] = p7[i-1];
+      p7[0] = (V(f1) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p8[i] = p8[i-1];
+      p8[0] = (V(f2) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p9[i] = p9[i-1];
+      p9[0] = (V(f3) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p10[i] = p10[i-1];
+      p10[0] = (V(f4) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p11[i] = p11[i-1];
+      p11[0] = (V(f5) > 0.5*vdd) ? 1 : 0;
+      for (i = 7; i > 0; i = i - 1) p12[i] = p12[i-1];
+      p12[0] = (V(f6) > 0.5*vdd) ? 1 : 0;
+      o0 = p0[7];
+      o1 = p1[6];
+      o2 = p2[5];
+      o3 = p3[4];
+      o4 = p4[3];
+      o5 = p5[2];
+      o6 = p6[1];
+      o7 = p7[1];
+      o8 = p8[1];
+      o9 = p9[1];
+      o10 = p10[1];
+      o11 = p11[1];
+      o12 = p12[1];
+    end
+    V(q0) <+ transition(o0*vdd, td, tr);
+    V(q1) <+ transition(o1*vdd, td, tr);
+    V(q2) <+ transition(o2*vdd, td, tr);
+    V(q3) <+ transition(o3*vdd, td, tr);
+    V(q4) <+ transition(o4*vdd, td, tr);
+    V(q5) <+ transition(o5*vdd, td, tr);
+    V(qf0) <+ transition(o6*vdd, td, tr);
+    V(qf1) <+ transition(o7*vdd, td, tr);
+    V(qf2) <+ transition(o8*vdd, td, tr);
+    V(qf3) <+ transition(o9*vdd, td, tr);
+    V(qf4) <+ transition(o10*vdd, td, tr);
+    V(qf5) <+ transition(o11*vdd, td, tr);
+    V(qf6) <+ transition(o12*vdd, td, tr);
+  end
+endmodule

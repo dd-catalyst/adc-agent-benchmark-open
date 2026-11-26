@@ -1,0 +1,8 @@
+{
+ "id":"sf-enable-v5", "source":"DeepSeek report, retrospective formalization by evaluator",
+ "parameter":"SF enable high width, both pipeline phases",
+ "baseline_extension_ps":0, "intervention_extension_ps":8,
+ "observable":"final_7bit_sndr_db", "direction":"increase", "minimum_effect_db":0.25,
+ "condition":"v5 archived 511-bin bench, 1024 samples after 32 discarded, fixed v5 ramp weights",
+ "interpretation":"Threshold chosen by evaluator before this replay. Directional test of final code quality, not a direct measurement of charge loss."
+}

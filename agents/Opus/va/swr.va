@@ -1,0 +1,22 @@
+// Ideal-device analog switch: finite on-resistance (optionally signal dependent, to model
+// residual bootstrap error), finite off-resistance, thermal noise of the channel conductance.
+`include "constants.vams"
+`include "disciplines.vams"
+module swr(p, n, c);
+  inout p, n; input c;
+  electrical p, n, c;
+  parameter real ron  = 100 from (0:inf);
+  parameter real roff = 1e9 from (0:inf);
+  parameter real vth  = 0.5;
+  parameter real kv   = 0;      // Ron = ron*(1 + kv*(V(p)-vcm))
+  parameter real vcm  = 0.5;
+  parameter real nf   = 1;      // 1 = include 4kTG noise
+  real x, r, g;
+  analog begin
+    x = 1.0/(1.0 + limexp(-(V(c)-vth)/0.015));
+    r = ron*(1.0 + kv*(V(p)-vcm));
+    g = x/r + (1.0-x)/roff;
+    I(p,n) <+ g*V(p,n);
+    I(p,n) <+ white_noise(nf*4*`P_K*$temperature*g, "thermal");
+  end
+endmodule

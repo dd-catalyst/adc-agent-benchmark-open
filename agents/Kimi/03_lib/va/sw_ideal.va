@@ -1,0 +1,28 @@
+// Ideal CMOS switch with finite on/off resistance.
+// Two AND-ed logic controls (for DAC-select); optional inversion of each.
+// Logic smoothing via tanh for numerical robustness.
+`include "constants.vams"
+`include "disciplines.vams"
+
+module sw_ideal (p, n, c1, c2);
+  inout p, n;
+  input c1, c2;
+  electrical p, n, c1, c2;
+
+  parameter real ron    = 25.0;   // on resistance (Ohm)
+  parameter real roff   = 1.0e9;  // off resistance (Ohm)
+  parameter real vth    = 0.5;    // logic threshold (V)
+  parameter real smooth = 0.05;   // logic smoothing (V)
+  parameter real inv1   = 0.0;    // 1 -> invert c1
+  parameter real inv2   = 0.0;    // 1 -> invert c2
+
+  real g1, g2, g;
+  analog begin
+    g1 = 0.5 * (1.0 + tanh((V(c1) - vth) / smooth));
+    if (inv1 > 0.5) g1 = 1.0 - g1;
+    g2 = 0.5 * (1.0 + tanh((V(c2) - vth) / smooth));
+    if (inv2 > 0.5) g2 = 1.0 - g2;
+    g = 1.0 / roff + (1.0 / ron - 1.0 / roff) * g1 * g2;
+    I(p, n) <+ g * V(p, n);
+  end
+endmodule

@@ -1,0 +1,30 @@
+test_frozen_acceptance_results (test_dense_reward.RewardTests) ... ok
+test_invalid_and_unavailable (test_dense_reward.RewardTests) ... ok
+test_observations_and_intervention (test_dense_reward.RewardTests) ... ok
+test_offline_report (test_dense_reward.RewardTests) ... ok
+test_reward_telescopes (test_dense_reward.RewardTests) ... ok
+test_slope_bounds_and_knots (test_dense_reward.RewardTests) ... ok
+test_tiered_credit_and_strict_acceptance (test_dense_reward.RewardTests) ... ok
+test_alignment (test_evaluator.Tests) ... ok
+test_archive_error (test_evaluator.Tests) ... ok
+test_budget (test_evaluator.Tests) ... ok
+test_campaign_budget (test_evaluator.Tests) ... ok
+test_cost (test_evaluator.Tests) ... ok
+test_feedback (test_evaluator.Tests) ... ok
+test_fft (test_evaluator.Tests) ... ok
+test_hypothesis (test_evaluator.Tests) ... ok
+test_jitter (test_evaluator.Tests) ... ok
+test_physics (test_evaluator.Tests) ... ok
+test_psf (test_evaluator.Tests) ... ok
+test_ramp (test_evaluator.Tests) ... ok
+test_replay (test_evaluator.Tests) ... ok
+test_residue (test_evaluator.Tests) ... ok
+test_score (test_evaluator.Tests) ... ok
+test_step (test_evaluator.Tests) ... ok
+test_thermal (test_evaluator.Tests) ... ok
+test_transport (test_evaluator.Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.459s
+
+OK

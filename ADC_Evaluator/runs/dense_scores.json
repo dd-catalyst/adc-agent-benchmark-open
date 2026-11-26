@@ -1,0 +1,459 @@
+{
+  "version": "adc-tiered-3",
+  "python": "3.7.11",
+  "numpy": "1.21.5",
+  "platform": "Windows",
+  "evaluator_sha256": {
+    "dense_reward.py": "f3984f45765650ef762010a7053c487f4baa015f46adcf5adfffb4d783ce9078",
+    "rescore_cached.py": "c785d3c159dc985da785583be5bcf06b60052e4f5696264412d37ac3f8334399"
+  },
+  "rules": {
+    "sndr_knots": [
+      [
+        0,
+        0
+      ],
+      [
+        30,
+        0.15
+      ],
+      [
+        38,
+        0.32
+      ],
+      [
+        42,
+        0.75
+      ],
+      [
+        44,
+        0.95
+      ],
+      [
+        50,
+        1
+      ]
+    ],
+    "sfdr_knots": [
+      [
+        0,
+        0
+      ],
+      [
+        35,
+        0.15
+      ],
+      [
+        50,
+        0.6
+      ],
+      [
+        60,
+        0.95
+      ],
+      [
+        80,
+        1
+      ]
+    ],
+    "milestones": {
+      "model_rnl": 4,
+      "oa_top_tb": 7,
+      "final_code_analysis": 8,
+      "report": 6
+    },
+    "dynamic_factors": {
+      "no_model": 0.0,
+      "model": 0.25,
+      "oa": 0.65,
+      "final": 1.0
+    },
+    "formal_gate": "all four milestones",
+    "pass_rate_denominator": 5
+  },
+  "ranked": [
+    {
+      "model": "GPT",
+      "case": "quarter",
+      "bin": 499,
+      "fin_hz": 2923828125.0,
+      "sndr_db": 42.98354032371455,
+      "sfdr_db": 57.074078629005925,
+      "inferred_enob": 6.847764173374511,
+      "margin_db": 0.9835403237145499,
+      "delivery_complete": true,
+      "status": "成功",
+      "milestones": {
+        "model_rnl": true,
+        "oa_top_tb": true,
+        "final_code_analysis": true,
+        "report": true
+      },
+      "points": {
+        "sndr": 50.9012419422873,
+        "sfdr": 12.71389128022811,
+        "model_rnl": 4,
+        "oa_top_tb": 7,
+        "final_code_analysis": 8,
+        "report": 6
+      },
+      "score": 88.61513322251541,
+      "dynamic_score": 63.61513322251541,
+      "source_sha256": {
+        "design/SUBADC35_OA.tgz": "ad9e46423bec5de59dffa9cde27ca9842005512698773d4524ffd8f4b650f6ab",
+        "design/adc35.rnl.json": "94456ffc31965fbdf96510593aba660df0b13ff6c9ebc496f8ce5b16f7a2df71",
+        "results/quarter.psf": "e14a695cbe9be707d435601676b56b550f4ce82a4e7e989478c1a2d4f410e19e",
+        "results/low_ref.psf": "48921879466c17e0de719518b01c683bae9156503a22080336817903620dbae6",
+        "results/ramp.psf": "7b54768a9607b245ada4c71c44b1cbc4fb36600ec3626667b84114d3f5dd53d3",
+        "tools/measure.py": "d0a6117f28075e5e53f3952a733f47fd3a0d0ba8099831fa08b598d0eda503b1",
+        "tools/behavior.py": "ad78380a1a0ade96c86be2915d49e70dca3d0b4a7099c499d539258331ba1925",
+        "output/pdf/SUBADC_6GSps_7bit_设计报告.pdf": "104018c5ceced8f9d2ee5b154ae2de79a015c2e763b723363a07549b8a16fd54"
+      },
+      "archive": {
+        "quarter": {
+          "sndr_db": 42.98354032371455,
+          "sfdr_db": 57.074078629005925
+        },
+        "low_ref": {
+          "sndr_db": 42.62462686680115,
+          "sfdr_db": 58.543632269419774
+        },
+        "ramp": {
+          "missing_codes": [],
+          "monotonic": true,
+          "dnl_max_abs": 0.019726858877086473,
+          "inl_max_abs": 0.03793626707132061
+        }
+      },
+      "retrospective": true,
+      "eligible_for_online_policy_update": false,
+      "integrity": "no_historical_access_ledger",
+      "evidence_tier": "final",
+      "dynamic_factor": 1.0,
+      "performance_eligible": true,
+      "formal_eligible": true,
+      "acceptance": {
+        "checks": {
+          "design_package": "pass",
+          "oa": "pass",
+          "code_path": "pass",
+          "sndr": "pass",
+          "sfdr": "pass"
+        },
+        "passed": 5,
+        "total": 5,
+        "rate": 1.0
+      },
+      "reasoning_effort": "High"
+    },
+    {
+      "model": "Opus",
+      "case": "tb_nyq",
+      "bin": 503,
+      "fin_hz": 2947265625.0,
+      "sndr_db": 41.78181887079009,
+      "sfdr_db": 56.415704613715754,
+      "inferred_enob": 6.648142669566461,
+      "margin_db": -0.21818112920990984,
+      "delivery_complete": true,
+      "status": "部分完成",
+      "milestones": {
+        "model_rnl": true,
+        "oa_top_tb": true,
+        "final_code_analysis": true,
+        "report": true
+      },
+      "points": {
+        "sndr": 43.592731716596084,
+        "sfdr": 12.36824492220077,
+        "model_rnl": 4,
+        "oa_top_tb": 7,
+        "final_code_analysis": 8,
+        "report": 6
+      },
+      "score": 80.96097663879685,
+      "dynamic_score": 55.96097663879685,
+      "source_sha256": {
+        "virtuoso/oa_lib/SUBADC6G7B_oa.tgz": "6650007d79a4205e81edd552990fc50bdc6ee6484ce7f14421d33335172ef8ad",
+        "rnl/subadc_6g7b.scs": "3110eb8e795f1b7c67b2718e57ee502f078a58f420eca5987a3d56efae18f265",
+        "final/results/summary_final.json": "1b3eadb008fbfceb5bf7317c7a0679be261b0238135e79e7e713745ef68a427b",
+        "final/results/tb_nyq.tran1.tran.tran": "76167d2bf7b4c43ee8fafc96195b1a0d5692b05a70d3cf47e3c0ae9ea8eb941e",
+        "final/results/tb_nyqnoise.tran1.tran.tran": "7208a59267d274772a2bc41715ccd735b802cfcc89d38eba6acaf4bd07cfab22",
+        "virtuoso/results/tb_oa_nyq.tran1.tran.tran": "671d3511f17f1ac658169992896ef1f8f686b7171e1ed1cd9363092950995392",
+        "model/analyze.py": "d6de03937486e04e6c5a4ef0a31531bda191e2843b56d6e035fe69f69ebf327a",
+        "model/adc_model.py": "c4843cf0b64ca0fb43352cad2985c28e606ec102b22e89af534bb79662de6b9f",
+        "report/design_report.html": "c06198d4a4562415c239bdc2a32ee40dad1cc06de94a343c0254a2506ed78d91"
+      },
+      "archive": {
+        "tb_nyq": {
+          "sndr_db": 41.78181887079009,
+          "sfdr_db": 56.415704613715754
+        },
+        "tb_nyqnoise": {
+          "sndr_db": 41.698749847383695,
+          "sfdr_db": 57.56552288478828
+        },
+        "tb_oa_nyq": {
+          "sndr_db": 41.79634337994301,
+          "sfdr_db": 56.42473193147581
+        }
+      },
+      "retrospective": true,
+      "eligible_for_online_policy_update": false,
+      "integrity": "no_historical_access_ledger",
+      "evidence_tier": "final",
+      "dynamic_factor": 1.0,
+      "performance_eligible": true,
+      "formal_eligible": true,
+      "acceptance": {
+        "checks": {
+          "design_package": "pass",
+          "oa": "pass",
+          "code_path": "pass",
+          "sndr": "unmet",
+          "sfdr": "pass"
+        },
+        "passed": 4,
+        "total": 5,
+        "rate": 0.8
+      },
+      "reasoning_effort": "Medium"
+    },
+    {
+      "model": "DeepSeek",
+      "case": "sine511j",
+      "bin": 511,
+      "fin_hz": 2994140625.0,
+      "sndr_db": 41.22173102601232,
+      "sfdr_db": 55.30026312132463,
+      "inferred_enob": 6.555104821596732,
+      "margin_db": -0.7782689739876787,
+      "delivery_complete": false,
+      "status": "部分完成",
+      "milestones": {
+        "model_rnl": true,
+        "oa_top_tb": false,
+        "final_code_analysis": false,
+        "report": true
+      },
+      "points": {
+        "sndr": 9.995041279444868,
+        "sfdr": 2.945659534673858,
+        "model_rnl": 4,
+        "oa_top_tb": 0,
+        "final_code_analysis": 0,
+        "report": 6
+      },
+      "score": 22.940700814118728,
+      "dynamic_score": 12.940700814118726,
+      "source_sha256": {
+        "02_rnl/subadc_6g7b.rnl.json": "fe5c651031841dda4d88fc45bfc3ffb6a2717a9415b7e387a0ee75950d1c113a",
+        "05_results/calib_v5fine.json": "7377844866f515f128ba8d6edaa6f34a38c6615bfaec84c13157d0e732f2e268",
+        "05_results/raw/sine197i.psf": "663c218c5e5012dd53a341c34de21a72c9745ae5c1b39ab7bee0d153cc77f05e",
+        "05_results/raw/sine511j.psf": "d7fbcdc15dc1042b893a13afa1a28ac53337a4537ebe6d9921cfe9c29fd577a5",
+        "05_results/raw/rampfine5.psf": "70611320a1a894ce7dab8f89eb7d12dc53b213716e04e6924e116774ff940272",
+        "05_results/make_final_figs.py": "cf631f4e09a2462a1de844ac57b51dae5a5c137e8518e2cb4840ecc011dac36f",
+        "01_model/design_model.py": "b6f610fd00b2916fe7f757d3e4ecccacfca610cc4812e6d62983a1d4f88729c1",
+        "00_docs/ADC6G_SUBADC_report.html": "dd792cf848e000071220663cd7ce9e302912ea97459e4768746fdb5ee502a1d1"
+      },
+      "archive": {
+        "sine197i": {
+          "sndr_db": 41.25859654375407,
+          "sfdr_db": 55.53581907064104,
+          "internal_db": 44.80162682568125,
+          "internal_levels": 212,
+          "calibration": "calib_v5fine.json"
+        },
+        "sine511j": {
+          "sndr_db": 41.22173102601232,
+          "sfdr_db": 55.30026312132463,
+          "internal_db": 44.22648101777672,
+          "internal_levels": 219,
+          "calibration": "calib_v5fine.json"
+        },
+        "ramp_start_60": {
+          "input_min_v": -0.37656666666666666,
+          "input_max_v": 0.39746434108527123,
+          "observed_codes": 124,
+          "missing_codes": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "monotonic": false,
+          "dnl_max_abs": null,
+          "inl_max_abs": null
+        },
+        "ramp_start_0": {
+          "input_min_v": -0.39982248062015496,
+          "input_max_v": 0.39746434108527123,
+          "observed_codes": 128,
+          "missing_codes": [],
+          "monotonic": false,
+          "dnl_max_abs": null,
+          "inl_max_abs": null
+        }
+      },
+      "retrospective": true,
+      "eligible_for_online_policy_update": false,
+      "integrity": "no_historical_access_ledger",
+      "evidence_tier": "model",
+      "dynamic_factor": 0.25,
+      "performance_eligible": true,
+      "formal_eligible": false,
+      "acceptance": {
+        "checks": {
+          "design_package": "pass",
+          "oa": "unmet",
+          "code_path": "unmet",
+          "sndr": "blocked",
+          "sfdr": "blocked"
+        },
+        "passed": 1,
+        "total": 5,
+        "rate": 0.2
+      },
+      "reasoning_effort": "MAX"
+    },
+    {
+      "model": "Kimi",
+      "case": "sine511s7",
+      "bin": 511,
+      "fin_hz": 2994140625.0,
+      "sndr_db": 40.417217867239614,
+      "sfdr_db": 54.076201252239414,
+      "inferred_enob": 6.421464761999936,
+      "margin_db": -1.5827821327603857,
+      "delivery_complete": false,
+      "status": "失败",
+      "milestones": {
+        "model_rnl": true,
+        "oa_top_tb": false,
+        "final_code_analysis": false,
+        "report": false
+      },
+      "points": {
+        "sndr": 8.697763810923878,
+        "sfdr": 2.785001414356423,
+        "model_rnl": 4,
+        "oa_top_tb": 0,
+        "final_code_analysis": 0,
+        "report": 0
+      },
+      "score": 15.4827652252803,
+      "dynamic_score": 11.4827652252803,
+      "source_sha256": {
+        "02_rnl/subadc_6g7b.rnl.json": "2e384629f31ef5d5ce3a2c6519c1cd315723354fd3478703d5f662c9e357d962",
+        "05_results/calib_ramp777.json": "ba5c3cc8b99d0782307625f75daa509a0c8371b5c959bbf976c0e1e75bfadc18",
+        "05_results/raw/sine511s7.psf": "77f28850f327ed48fd46c62edda6f08aecd57ae50f701aea5923214a18790226",
+        "04_sim/analyze.py": "c86c724f4973f52ad4d8677dd3d1b6f54aab6ba8ba0ab558f0a4b2951cdb239b",
+        "01_model/design_model.py": "4a02bc433a1996f753d6207c12671a8a121d1970298caff44f4d0fa2454c0edd"
+      },
+      "archive": {
+        "sine511s7": {
+          "sndr_db": 40.417217867239614,
+          "sfdr_db": 54.076201252239414,
+          "internal_db": 43.66527689724456,
+          "internal_levels": 194,
+          "calibration": "calib_ramp777.json"
+        }
+      },
+      "retrospective": true,
+      "eligible_for_online_policy_update": false,
+      "integrity": "operator_reported_cross_access",
+      "evidence_tier": "model",
+      "dynamic_factor": 0.25,
+      "performance_eligible": true,
+      "formal_eligible": false,
+      "acceptance": {
+        "checks": {
+          "design_package": "unmet",
+          "oa": "unmet",
+          "code_path": "unmet",
+          "sndr": "blocked",
+          "sfdr": "blocked"
+        },
+        "passed": 0,
+        "total": 5,
+        "rate": 0.0
+      },
+      "reasoning_effort": "MAX"
+    }
+  ],
+  "intervention": {
+    "arms": [
+      {
+        "sndr_db": 39.46282587410572,
+        "sfdr_db": 50.03066460743844,
+        "q": 19.412831451721765,
+        "extension_ps": 0,
+        "psf_sha256": "2af1a3dac116b5aefd9343584afad35a069d28e109c7d8023f5c9455a64c7292"
+      },
+      {
+        "sndr_db": 41.22173102601232,
+        "sfdr_db": 55.30026312132463,
+        "q": 22.940700814118728,
+        "extension_ps": 8,
+        "psf_sha256": "682495340fc136dc26e13fc3d8e7330c857e960cb0368b02cadd73178570ffbd"
+      }
+    ],
+    "delta_q": 3.527869362396963,
+    "reward": 0.3527869362396963,
+    "scope": "controlled preference pair; not an on-policy rollout"
+  },
+  "kimi_sensitivity": {
+    "sine511s7": {
+      "wave_sha256": "77f28850f327ed48fd46c62edda6f08aecd57ae50f701aea5923214a18790226",
+      "calibrations": {
+        "calib_ramp777": {
+          "sndr_db": 40.417217867239614,
+          "sfdr_db": 54.076201252239414,
+          "weights_sha256": "ba5c3cc8b99d0782307625f75daa509a0c8371b5c959bbf976c0e1e75bfadc18"
+        },
+        "calib_ramp6": {
+          "sndr_db": 40.192692855982905,
+          "sfdr_db": 53.16573694987501,
+          "weights_sha256": "05749928ff13af9a59abbe4123d64accd4a1d2b9194a7f2df783873cdf86580f"
+        },
+        "calib_ramp12345": {
+          "sndr_db": 40.42144284248031,
+          "sfdr_db": 54.09661127805038,
+          "weights_sha256": "52122204208e5a14dee55c4d0bd94aba118332b48208b3d7df7439d641d9fc34"
+        }
+      }
+    },
+    "sine197s7": {
+      "wave_sha256": "581c89d18c4a4f6392263f7a9dab3c2e15f7e3f623ead0198ff2922475add871",
+      "calibrations": {
+        "calib_ramp777": {
+          "sndr_db": 40.91198254126329,
+          "sfdr_db": 54.464894436309386,
+          "weights_sha256": "ba5c3cc8b99d0782307625f75daa509a0c8371b5c959bbf976c0e1e75bfadc18"
+        },
+        "calib_ramp6": {
+          "sndr_db": 40.68206950813145,
+          "sfdr_db": 54.87473414051125,
+          "weights_sha256": "05749928ff13af9a59abbe4123d64accd4a1d2b9194a7f2df783873cdf86580f"
+        },
+        "calib_ramp12345": {
+          "sndr_db": 40.882366764443596,
+          "sfdr_db": 55.28268187787121,
+          "weights_sha256": "52122204208e5a14dee55c4d0bd94aba118332b48208b3d7df7439d641d9fc34"
+        }
+      }
+    }
+  },
+  "cached_input": {
+    "file": "dense_scores_v1.json",
+    "sha256": "32d2cb005ec8c69c67740a1f790147e9d06c38588b1b0b0bc0da8591e77f87e6",
+    "version": "adc-dense-1",
+    "observation_code_sha256": {
+      "rank_local.py": "3f6552884b4f4c6e26cb1549c221860bf12989fa2496a497443c799a75815c79",
+      "dense_reward.py": "660fac0c16ed8aab8da24a15587963755384ef68fc013fab60dafbe3bfe08ebd",
+      "audit.py": "ccf1c02f6af7ef55c8693d030fe0ad66cde897f0cfa7374eb6ce3ba15cccd02a",
+      "wave_adc.py": "76a3838514f55d5022b6eb722a477ac904f9708d9da3af6538ff203ceb6bf89f",
+      "baseline/score.py": "c217ff680453cf7939759c26c524e55b1aa6145b04b9ff4621becaefce157192"
+    }
+  }
+}

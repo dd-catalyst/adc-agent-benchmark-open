@@ -1,0 +1,148 @@
+// ============================================================================================
+// subadc_6g7b : 6 GS/s 7-bit single-channel sub-ADC for a multi-way time-interleaved ADC
+// Rich Netlist (Spectre dialect + RNL annotations).  Ideal-device implementation:
+//   switches = finite Ron/Roff + 4kTG noise, source followers = square-law device w/ body
+//   effect + CLM + channel noise, comparators = clocked regenerative model w/ offset/noise/
+//   metastability, references = ideal source + finite output impedance + decap.
+// mismatch seed = 0
+// ============================================================================================
+// @RNL(type="header") { @VERSION("0.3") }
+simulator lang=spectre
+ahdl_include "va/swr.va"
+ahdl_include "va/sfab.va"
+ahdl_include "va/cmp.va"
+ahdl_include "va/rzl.va"
+ahdl_include "va/sqsel.va"
+ahdl_include "va/daclogic.va"
+ahdl_include "va/clkgen.va"
+ahdl_include "va/retimer.va"
+
+// ---------------------------------------------------------------- STG0: front-end THA
+// bootstrapped switches (track on phi2, sample on phi2 falling edge), hold caps, class-AB SF buffers
+subckt tha (vip vim phi2 vdd gnd hp hm up um)
+  SWP (vip hp phi2) swr ron=50.0 kv=0.03 vcm=0.5
+  SWN (vim hm phi2) swr ron=50.0 kv=0.03 vcm=0.5
+  CHP (hp gnd) capacitor c=150f
+  CHN (hm gnd) capacitor c=150f
+  CPHP (hp gnd) capacitor c=10f
+  CPHN (hm gnd) capacitor c=10f
+  BUFP (hp up vdd gnd) sfab beta=0.12 vb=0.1 gam=0.03 lam=0.1 theta=0.6 kb=0.5
+  BUFN (hm um vdd gnd) sfab beta=0.12 vb=0.1 gam=0.03 lam=0.1 theta=0.6 kb=0.5
+  COP (up gnd) capacitor c=10f
+  CON (um gnd) capacitor c=10f
+ends tha
+// @RNL(scope="tha") {
+//   # @SELECT-INSTANCE(name="SW*") => @SET-SYMBOL $EXTERNALLY_CONTROLLED_SWITCH;
+//   &vdd @ADD-TO $SUPPLY_NET_SET; &gnd @ADD-TO $GROUND_NET_SET;
+//   $MATCHED @ATTACH {#SWP #SWN}; $MATCHED @ATTACH {#CHP #CHN}; $MATCHED @ATTACH {#BUFP #BUFN};
+//   %fp = $FLOW @ATTACH {#SWP #CHP #BUFP}; %fn = $FLOW @ATTACH {#SWN #CHN #BUFN};
+//   #SWP @TEXT("bootstrapped, Ron=50ohm, tau=8.0ps", key="note");
+//   #CHP @TEXT("CH=150f: 2kT/CH = 0.23mVrms diff", key="note");
+//   #BUFP @TEXT("class-AB push-pull SF, Iq=0.57mA/dev", key="note")
+// }
+
+// ---------------------------------------------------------------- 1b MDAC stage
+// phis: differential sampling (top<-own side, bottom<-opposite side) => passive x2
+// phih: bottom plates to vrn/vrp selected by D (1b DAC), top plates drive class-AB SF buffers
+//   Uout = g_sf*(2CS+Cpt)/(CS+Cpt) * ( Uin - D*Vd ),  Vd = vref_diff*CS/(2CS+Cpt)
+subckt mdac (ip im phis phih d vrp vrn vdd gnd op om)
+  parameters cs=40f dcsp=0 dcsn=0 beta=0.1 ksc=1
+  STP (ip tp phis) swr ron=60.0/ksc
+  STN (im tn phis) swr ron=60.0/ksc
+  SBP (im bp phis) swr ron=60.0/ksc
+  SBN (ip bn phis) swr ron=60.0/ksc
+  SRP1 (bp vrn cp) swr ron=40.0/ksc
+  SRP0 (bp vrp cm) swr ron=40.0/ksc
+  SRN1 (bn vrp cp) swr ron=40.0/ksc
+  SRN0 (bn vrn cm) swr ron=40.0/ksc
+  CSP (tp bp) capacitor c=cs*(1+dcsp)
+  CSN (tn bn) capacitor c=cs*(1+dcsn)
+  CPTP (tp gnd) capacitor c=4f*ksc
+  CPTN (tn gnd) capacitor c=4f*ksc
+  CPBP (bp gnd) capacitor c=2f*ksc
+  CPBN (bn gnd) capacitor c=2f*ksc
+  LOG (phih d cp cm) daclogic td=8p
+  BUFP (tp op vdd gnd) sfab beta=beta vb=0.1 gam=0.03 lam=0.1 theta=0.6 kb=0.5
+  BUFN (tn om vdd gnd) sfab beta=beta vb=0.1 gam=0.03 lam=0.1 theta=0.6 kb=0.5
+  COP (op gnd) capacitor c=10f
+  CON (om gnd) capacitor c=10f
+ends mdac
+// @RNL(scope="mdac") {
+//   # @SELECT-INSTANCE(name="S*") => @SET-SYMBOL $EXTERNALLY_CONTROLLED_SWITCH;
+//   &vdd @ADD-TO $SUPPLY_NET_SET; &gnd @ADD-TO $GROUND_NET_SET;
+//   $MATCHED @ATTACH {#CSP #CSN}; $MATCHED @ATTACH {#STP #STN #SBP #SBN};
+//   $MATCHED @ATTACH {#SRP1 #SRP0 #SRN1 #SRN0}; $MATCHED @ATTACH {#BUFP #BUFN};
+//   %fp = $FLOW @ATTACH {#STP #CSP #BUFP}; %fn = $FLOW @ATTACH {#STN #CSN #BUFN};
+//   #CSP @TEXT("differential sampling: CSP holds Vip-Vim, CSN holds Vim-Vip", key="note");
+//   #LOG @TEXT("cp=phih&D, cm=phih&!D (1b reference DAC)", key="note")
+// }
+
+// ---------------------------------------------------------------- speculative quantizer
+// two reference-embedded comparators evaluate Uin-Vd and Uin+Vd while the MDAC is still
+// generating the residue; the already-valid previous decision 'sel' steers the right one
+// into the decision latch (dynamic feed-forward select).  D_k = sign(Uin - D_(k-1)*Vd)
+subckt sqpair (ip im smp clk sel q)
+  parameters vth=0.2 osa=0 osb=0 tha=0 thb=0 sa=1 sb=2
+  CA (ip im smp clk opa ona) cmp vth=vth*(1+tha) vos=osa seed=sa vn=1.5m t0=15p tau=6p cin=3f
+  CB (ip im smp clk opb onb) cmp vth=-vth*(1+thb) vos=osb seed=sb vn=1.5m t0=15p tau=6p cin=3f
+  SEL (opa ona opb onb sel q) sqsel
+ends sqpair
+// @RNL(scope="sqpair") {
+//   $MATCHED @ATTACH {#CA #CB};
+//   #CA @TEXT("thr +Vd (valid if D_prev=1)", key="note"); #CB @TEXT("thr -Vd (valid if D_prev=0)", key="note")
+// }
+
+// ---------------------------------------------------------------- 3b back-end flash
+subckt flash3 (ip im smp clk f0 f1 f2 f3 f4 f5 f6)
+  parameters o0=0 o1=0 o2=0 o3=0 o4=0 o5=0 o6=0
+  CF0 (ip im smp clk fp0 fn0) cmp vth=-0.3 vos=o0 seed=101 vn=1.5m t0=15p tau=6p cin=3f
+  LF0 (fp0 fn0 f0) rzl
+  CF1 (ip im smp clk fp1 fn1) cmp vth=-0.2 vos=o1 seed=102 vn=1.5m t0=15p tau=6p cin=3f
+  LF1 (fp1 fn1 f1) rzl
+  CF2 (ip im smp clk fp2 fn2) cmp vth=-0.1 vos=o2 seed=103 vn=1.5m t0=15p tau=6p cin=3f
+  LF2 (fp2 fn2 f2) rzl
+  CF3 (ip im smp clk fp3 fn3) cmp vth=0.0 vos=o3 seed=104 vn=1.5m t0=15p tau=6p cin=3f
+  LF3 (fp3 fn3 f3) rzl
+  CF4 (ip im smp clk fp4 fn4) cmp vth=0.1 vos=o4 seed=105 vn=1.5m t0=15p tau=6p cin=3f
+  LF4 (fp4 fn4 f4) rzl
+  CF5 (ip im smp clk fp5 fn5) cmp vth=0.2 vos=o5 seed=106 vn=1.5m t0=15p tau=6p cin=3f
+  LF5 (fp5 fn5 f5) rzl
+  CF6 (ip im smp clk fp6 fn6) cmp vth=0.3 vos=o6 seed=107 vn=1.5m t0=15p tau=6p cin=3f
+  LF6 (fp6 fn6 f6) rzl
+ends flash3
+// @RNL(scope="flash3") {
+//   $MATCHED @ATTACH {#CF0 #CF1 #CF2 #CF3 #CF4 #CF5 #CF6}
+// }
+
+// ---------------------------------------------------------------- top level
+// timing: THA samples at phi2 falling (h=2n). MDAC k samples during phase h=2n+k and
+// amplifies during h=2n+k+1 using D_(k-1); D_k resolves during h=2n+k+1 (one comparator
+// decision per half period = critical path). Output word aligned on phi2 rising.
+subckt subadc_6g7b (vip vim clk vrp vrn vdd gnd q0 q1 q2 q3 q4 q5 qf0 qf1 qf2 qf3 qf4 qf5 qf6)
+  CG (clk phi1 phi2) clkgen tno=6p td0=10p tj=50f tr=6p
+  THA (vip vim phi2 vdd gnd hp hm u0p u0m) tha
+  C0 (hp hm phi2 phi1 c0p c0n) cmp vth=0 vos=0 seed=11 vn=1.5m t0=15p tau=6p cin=3f
+  L0 (c0p c0n d0) rzl
+  MDAC1 (u0p u0m phi1 phi2 d0 vrp vrn vdd gnd u1p u1m) mdac cs=20f ksc=1.0 dcsp=0 dcsn=0 beta=0.12
+  SQ1 (u0p u0m phi1 phi2 d0 d1) sqpair osa=0 osb=0 tha=0 thb=0 sa=22 sb=23
+  MDAC2 (u1p u1m phi2 phi1 d1 vrp vrn vdd gnd u2p u2m) mdac cs=20f ksc=1.0 dcsp=0 dcsn=0 beta=0.1
+  SQ2 (u1p u1m phi2 phi1 d1 d2) sqpair osa=0 osb=0 tha=0 thb=0 sa=24 sb=25
+  MDAC3 (u2p u2m phi1 phi2 d2 vrp vrn vdd gnd u3p u3m) mdac cs=15f ksc=0.75 dcsp=0 dcsn=0 beta=0.09
+  SQ3 (u2p u2m phi1 phi2 d2 d3) sqpair osa=0 osb=0 tha=0 thb=0 sa=26 sb=27
+  MDAC4 (u3p u3m phi2 phi1 d3 vrp vrn vdd gnd u4p u4m) mdac cs=10f ksc=0.5 dcsp=0 dcsn=0 beta=0.07
+  SQ4 (u3p u3m phi2 phi1 d3 d4) sqpair osa=0 osb=0 tha=0 thb=0 sa=28 sb=29
+  MDAC5 (u4p u4m phi1 phi2 d4 vrp vrn vdd gnd u5p u5m) mdac cs=10f ksc=0.5 dcsp=0 dcsn=0 beta=0.05
+  SQ5 (u4p u4m phi1 phi2 d4 d5) sqpair osa=0 osb=0 tha=0 thb=0 sa=30 sb=31
+  MDAC6 (u5p u5m phi2 phi1 d5 vrp vrn vdd gnd u6p u6m) mdac cs=10f ksc=0.5 dcsp=0 dcsn=0 beta=0.05
+  FL (u6p u6m phi1 phi2 f0 f1 f2 f3 f4 f5 f6) flash3 o0=0 o1=0 o2=0 o3=0 o4=0 o5=0 o6=0
+  RT (phi1 phi2 d0 d1 d2 d3 d4 d5 f0 f1 f2 f3 f4 f5 f6 q0 q1 q2 q3 q4 q5 qf0 qf1 qf2 qf3 qf4 qf5 qf6) retimer
+ends subadc_6g7b
+// @RNL(scope="subadc_6g7b") {
+//   &vdd @ADD-TO $SUPPLY_NET_SET; &gnd @ADD-TO $GROUND_NET_SET;
+//   %pipe = $FLOW @ATTACH {#THA #MDAC1 #MDAC2 #MDAC3 #MDAC4 #MDAC5 #MDAC6 #FL};
+//   %quant = $FLOW @ATTACH {#C0 #SQ1 #SQ2 #SQ3 #SQ4 #SQ5 #RT};
+//   $MATCHED @ATTACH {#SQ1 #SQ2 #SQ3 #SQ4 #SQ5};
+//   #THA @TEXT("STG0 THA (fs=6GS/s)", key="note");
+//   #MDAC1 @TEXT("G~1.75, Vd=0.200V", key="note");
+//   #RT @TEXT("latency 5 Tclk", key="note")
+// }

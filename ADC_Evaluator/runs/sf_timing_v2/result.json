@@ -1,0 +1,33 @@
+{
+  "prediction_sha256": "d7c41816f84fa3de12b5d71f327613dbe41546832e5b5bfa7b7cafc256161877",
+  "inputs": {
+    "03_lib/va/sf_ideal.va": "05cd558cc07c3c61988382a57d3f04669bc1ef76dc2578de53aa46d79373d86a",
+    "03_lib/va/cmp_latch.va": "c0dc3302a10a26f540f999ade2e88e7299e7ea72882f8ed504ae6d5bf02f7ca6",
+    "03_lib/va/sw_ideal.va": "e6451628a17afc1b162cfa838cc1637cb98dbdfb5e0ec667196b2d9ac6077a89",
+    "04_sim/gen/subadc_6g7b.scs": "f17f929441dbdba0dfe30408c79ed4fcc98d2310caa324e64ecb9422d8f40e81",
+    "04_sim/gen/tb_chain_sine511.scs": "e5f3528b90e67f98b3f3632c0aa9ba6799e39d47539b0f26cd8a08d06257d843",
+    "05_results/calib_v5fine.json": "7377844866f515f128ba8d6edaa6f34a38c6615bfaec84c13157d0e732f2e268"
+  },
+  "arms": [
+    {
+      "extension_ps": 0,
+      "metrics": {
+        "sndr_db": 39.46282587410572,
+        "sfdr_db": 50.03066460743844
+      },
+      "deck_sha256": "b13a0114bac91f09c5c0b75b3a128d9a8be024d306ccf5256fa7bd58dfa7993a",
+      "psf_sha256": "2af1a3dac116b5aefd9343584afad35a069d28e109c7d8023f5c9455a64c7292"
+    },
+    {
+      "extension_ps": 8,
+      "metrics": {
+        "sndr_db": 41.22173102601232,
+        "sfdr_db": 55.30026312132463
+      },
+      "deck_sha256": "d1d78e8f5dbc02f36442f37c7ba95647a21eaa8a09e2e59b98068c8f15913046",
+      "psf_sha256": "682495340fc136dc26e13fc3d8e7330c857e960cb0368b02cadd73178570ffbd"
+    }
+  ],
+  "status": "SUPPORTED",
+  "delta_db": 1.7589051519066032
+}

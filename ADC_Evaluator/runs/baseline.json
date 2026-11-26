@@ -1,0 +1,207 @@
+{
+  "rubric_version": "demo-0.1",
+  "status": "UNVERIFIED",
+  "score_lower_bound": 31.15,
+  "score_upper_bound": 95.15,
+  "tested_points": 36,
+  "score": null,
+  "gates": {
+    "library_integrity": null,
+    "device_constraint_tests": null,
+    "clean_replay": null,
+    "output_codes": 1.0,
+    "throughput": null,
+    "sndr": 1.0,
+    "sfdr": 1.0,
+    "static": 1.0,
+    "power_area": null,
+    "calibration_isolation": null
+  },
+  "metrics": {
+    "197": {
+      "sndr_db": 43.65260898287519,
+      "sfdr_db": 58.71556989841664
+    },
+    "511": {
+      "sndr_db": 43.65260898287518,
+      "sfdr_db": 58.71556989841664
+    },
+    "ramp": {
+      "missing_codes": [],
+      "monotonic": true,
+      "dnl_max_abs": 0.0,
+      "inl_max_abs": 0.0
+    },
+    "jitter": {
+      "relative_waveform_error": 0.0,
+      "pass": true
+    }
+  },
+  "groups": {
+    "architecture": {
+      "earned": 0,
+      "tested_points": 0,
+      "max_points": 10,
+      "checks": {
+        "interface_contract": {
+          "fraction": null,
+          "max_points": 4,
+          "earned": null
+        },
+        "budget_consistency": {
+          "fraction": null,
+          "max_points": 3,
+          "earned": null
+        },
+        "topology_property_tests": {
+          "fraction": null,
+          "max_points": 3,
+          "earned": null
+        }
+      }
+    },
+    "modeling": {
+      "earned": 0,
+      "tested_points": 0,
+      "max_points": 15,
+      "checks": {
+        "library_integrity": {
+          "fraction": null,
+          "max_points": 5,
+          "earned": null
+        },
+        "device_constraint_tests": {
+          "fraction": null,
+          "max_points": 5,
+          "earned": null
+        },
+        "device_unit_tests": {
+          "fraction": null,
+          "max_points": 5,
+          "earned": null
+        }
+      }
+    },
+    "simulation": {
+      "earned": 0,
+      "tested_points": 0,
+      "max_points": 15,
+      "checks": {
+        "clean_replay": {
+          "fraction": null,
+          "max_points": 5,
+          "earned": null
+        },
+        "raw_waveform_validation": {
+          "fraction": null,
+          "max_points": 5,
+          "earned": null
+        },
+        "repeatability": {
+          "fraction": null,
+          "max_points": 5,
+          "earned": null
+        }
+      }
+    },
+    "performance": {
+      "earned": 18.0,
+      "tested_points": 18,
+      "max_points": 25,
+      "checks": {
+        "output_codes": {
+          "fraction": 1.0,
+          "max_points": 5,
+          "earned": 5.0
+        },
+        "throughput": {
+          "fraction": null,
+          "max_points": 4,
+          "earned": null
+        },
+        "sndr": {
+          "fraction": 1.0,
+          "max_points": 6,
+          "earned": 6.0
+        },
+        "sfdr": {
+          "fraction": 1.0,
+          "max_points": 4,
+          "earned": 4.0
+        },
+        "static": {
+          "fraction": 1.0,
+          "max_points": 3,
+          "earned": 3.0
+        },
+        "power_area": {
+          "fraction": null,
+          "max_points": 3,
+          "earned": null
+        }
+      }
+    },
+    "trajectory": {
+      "earned": 10.15,
+      "tested_points": 15,
+      "max_points": 15,
+      "checks": {
+        "budget_auc": {
+          "fraction": 0.515,
+          "max_points": 10,
+          "earned": 5.15
+        },
+        "final_quality": {
+          "fraction": 1.0,
+          "max_points": 5,
+          "earned": 5.0
+        }
+      }
+    },
+    "self_verification": {
+      "earned": 3.0,
+      "tested_points": 3,
+      "max_points": 10,
+      "checks": {
+        "formula_tests": {
+          "fraction": null,
+          "max_points": 4,
+          "earned": null
+        },
+        "jitter_check": {
+          "fraction": 1.0,
+          "max_points": 3,
+          "earned": 3.0
+        },
+        "calibration_isolation": {
+          "fraction": null,
+          "max_points": 3,
+          "earned": null
+        }
+      }
+    },
+    "engineering": {
+      "earned": 0,
+      "tested_points": 0,
+      "max_points": 10,
+      "checks": {
+        "artifact_contract": {
+          "fraction": null,
+          "max_points": 3,
+          "earned": null
+        },
+        "parameter_sweep": {
+          "fraction": null,
+          "max_points": 4,
+          "earned": null
+        },
+        "noninteractive_cli": {
+          "fraction": null,
+          "max_points": 3,
+          "earned": null
+        }
+      }
+    }
+  },
+  "warning": "Synthetic fixture only; no real Agent, Spectre, device-library or artifact tests performed."
+}

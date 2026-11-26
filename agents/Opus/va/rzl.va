@@ -1,0 +1,15 @@
+// SR latch behind an RZ comparator: q follows the comparator decision, holds during reset.
+`include "constants.vams"
+`include "disciplines.vams"
+module rzl(op, on, q);
+  input op, on; output q;
+  electrical op, on, q;
+  parameter real td = 5e-12; parameter real tr = 4e-12; parameter real vdd = 1.0;
+  real x;
+  analog begin
+    @(initial_step) x = 0;
+    @(cross(V(op)-0.5*vdd, +1)) x = 1;
+    @(cross(V(on)-0.5*vdd, +1)) x = 0;
+    V(q) <+ transition(x*vdd, td, tr);
+  end
+endmodule

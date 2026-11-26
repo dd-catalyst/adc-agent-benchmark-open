@@ -1,0 +1,4258 @@
+{
+  "rnl_version": "1.0-kimi",
+  "meta": {
+    "name": "SUBADC_6G7B",
+    "title": "6 GS/s 7-bit high-speed SUB-ADC for UHS time-interleaved ADCs",
+    "process": "28 nm-class, ideal-device (non-PDK) Verilog-A behavioural models",
+    "supply_v": 1.0,
+    "sampling_rate_hz": 6000000000.0,
+    "nominal_bits": 7,
+    "input_vppd": 0.8,
+    "architecture": "10-stage 1b differential-sampling source-follower pipeline, concurrent residue transfer & quantization, optimal reference F=G*XFS/2, foreground digital weight calibration",
+    "derived": {
+      "G": 1.6452173913043477,
+      "F": 0.32904347826086955,
+      "R_MAX": 0.32904347826086955,
+      "redundancy_margin": 0.043128964059196646,
+      "bits_eff": 7.464504047568919
+    }
+  },
+  "global_": {
+    "vdd": 1.0,
+    "vss": 0.0,
+    "vcm": 0.5,
+    "vrefp": 0.7285,
+    "vrefn": 0.27149999999999996,
+    "fs": 6000000000.0,
+    "phase_width_ps": 78.333,
+    "nonoverlap_ps": 5.0,
+    "ref_delay_ps": 12.0,
+    "sf_enable_extend_ps": 8.0
+  },
+  "models": {
+    "sw_ideal": {
+      "file": "va/sw_ideal.va",
+      "desc": "CMOS switch: finite Ron/Roff, tanh logic smoothing, 2 AND-ed controls",
+      "nonidealities": [
+        "ron",
+        "roff"
+      ]
+    },
+    "sf_ideal": {
+      "file": "va/sf_ideal.va",
+      "desc": "differential SF: gain<1, clip, enable power-gating, cin; finite rout/bandwidth via external R+C",
+      "nonidealities": [
+        "gain",
+        "cin",
+        "clip",
+        "enable"
+      ]
+    },
+    "cmp_latch": {
+      "file": "va/cmp_latch.va",
+      "desc": "clocked latch comparator: offset, metastability (input-dependent regen delay), tr, cin",
+      "nonidealities": [
+        "offset",
+        "td0",
+        "tau_reg",
+        "tr",
+        "cin"
+      ]
+    }
+  },
+  "input_buffer": {
+    "instances": [
+      {
+        "id": "XISF",
+        "cell": "sf_ideal",
+        "nodes": [
+          "vinp",
+          "vinn",
+          "ivpraw",
+          "ivnraw",
+          "vdd"
+        ],
+        "params": {
+          "gain": 0.97,
+          "cin": 2e-14
+        },
+        "meta": {
+          "role": "input source follower (always on)",
+          "area_um2": 700,
+          "power_w": 0.0008,
+          "nonidealities": {
+            "gain": 0.97,
+            "rout": 100.0,
+            "cout": 1e-14,
+            "cin": 2e-14,
+            "bias_mA": 0.8
+          }
+        }
+      },
+      {
+        "id": "RINP_SF",
+        "cell": "resistor",
+        "nodes": [
+          "ivpraw",
+          "isfp"
+        ],
+        "params": {
+          "r": 100.0
+        },
+        "meta": {
+          "role": "input SF output R (P)",
+          "area_um2": 40,
+          "power_w": 0.0,
+          "nonidealities": {
+            "r": 100.0
+          }
+        }
+      },
+      {
+        "id": "RINN_SF",
+        "cell": "resistor",
+        "nodes": [
+          "ivnraw",
+          "isfn"
+        ],
+        "params": {
+          "r": 100.0
+        },
+        "meta": {
+          "role": "input SF output R (N)",
+          "area_um2": 40,
+          "power_w": 0.0,
+          "nonidealities": {
+            "r": 100.0
+          }
+        }
+      },
+      {
+        "id": "CINP_SF",
+        "cell": "capacitor",
+        "nodes": [
+          "isfp",
+          "vss"
+        ],
+        "params": {
+          "c": 1e-14
+        },
+        "meta": {
+          "role": "input SF load cap (P)",
+          "area_um2": 30,
+          "power_w": 0.0,
+          "nonidealities": {
+            "c": 1e-14
+          }
+        }
+      },
+      {
+        "id": "CINN_SF",
+        "cell": "capacitor",
+        "nodes": [
+          "isfn",
+          "vss"
+        ],
+        "params": {
+          "c": 1e-14
+        },
+        "meta": {
+          "role": "input SF load cap (N)",
+          "area_um2": 30,
+          "power_w": 0.0,
+          "nonidealities": {
+            "c": 1e-14
+          }
+        }
+      },
+      {
+        "id": "RICP",
+        "cell": "resistor",
+        "nodes": [
+          "isfp",
+          "vcm"
+        ],
+        "params": {
+          "r": 1000000.0
+        },
+        "meta": {
+          "role": "DC CM keeper (P)",
+          "area_um2": 30,
+          "power_w": 0.0,
+          "nonidealities": {
+            "r": 1000000.0
+          }
+        }
+      },
+      {
+        "id": "RICN",
+        "cell": "resistor",
+        "nodes": [
+          "isfn",
+          "vcm"
+        ],
+        "params": {
+          "r": 1000000.0
+        },
+        "meta": {
+          "role": "DC CM keeper (N)",
+          "area_um2": 30,
+          "power_w": 0.0,
+          "nonidealities": {
+            "r": 1000000.0
+          }
+        }
+      }
+    ]
+  },
+  "stages": [
+    {
+      "name": "STAGE0",
+      "index": 0,
+      "sampling_phase": "ph1",
+      "hold_phase": "ph2",
+      "instances": [
+        {
+          "id": "S0_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "isfp",
+            "S0_xp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S0_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "isfn",
+            "S0_xn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S0_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "isfn",
+            "S0_bp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S0_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "isfp",
+            "S0_bn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S0_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S0_xp",
+            "S0_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S0_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S0_xn",
+            "S0_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S0_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S0_bp",
+            "vrefn",
+            "ref2",
+            "dout0"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S0_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S0_bp",
+            "vrefp",
+            "ref2",
+            "dout0"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S0_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S0_bn",
+            "vrefp",
+            "ref2",
+            "dout0"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S0_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S0_bn",
+            "vrefn",
+            "ref2",
+            "dout0"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S0_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S0_xp",
+            "S0_xn",
+            "S0_vpraw",
+            "S0_vnraw",
+            "en2"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S0_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S0_vpraw",
+            "n0p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S0_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S0_vnraw",
+            "n0n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S0_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n0p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S0_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n0n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S0_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n0p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S0_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n0n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S0_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S0_xp",
+            "S0_xn",
+            "ph2",
+            "dout0",
+            "dn0"
+          ],
+          "params": {
+            "offset": -0.0018570119338328082,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": -0.0018570119338328082,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE1",
+      "index": 1,
+      "sampling_phase": "ph2",
+      "hold_phase": "ph1",
+      "instances": [
+        {
+          "id": "S1_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n0p",
+            "S1_xp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S1_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n0n",
+            "S1_xn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S1_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n0n",
+            "S1_bp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S1_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n0p",
+            "S1_bn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S1_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S1_xp",
+            "S1_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S1_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S1_xn",
+            "S1_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S1_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S1_bp",
+            "vrefn",
+            "ref1",
+            "dout1"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S1_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S1_bp",
+            "vrefp",
+            "ref1",
+            "dout1"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S1_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S1_bn",
+            "vrefp",
+            "ref1",
+            "dout1"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S1_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S1_bn",
+            "vrefn",
+            "ref1",
+            "dout1"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S1_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S1_xp",
+            "S1_xn",
+            "S1_vpraw",
+            "S1_vnraw",
+            "en1"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S1_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S1_vpraw",
+            "n1p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S1_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S1_vnraw",
+            "n1n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S1_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n1p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S1_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n1n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S1_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n1p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S1_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n1n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S1_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S1_xp",
+            "S1_xn",
+            "ph1",
+            "dout1",
+            "dn1"
+          ],
+          "params": {
+            "offset": 0.0010728744521349717,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": 0.0010728744521349717,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE2",
+      "index": 2,
+      "sampling_phase": "ph1",
+      "hold_phase": "ph2",
+      "instances": [
+        {
+          "id": "S2_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n1p",
+            "S2_xp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S2_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n1n",
+            "S2_xn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S2_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n1n",
+            "S2_bp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S2_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n1p",
+            "S2_bn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S2_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S2_xp",
+            "S2_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S2_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S2_xn",
+            "S2_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S2_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S2_bp",
+            "vrefn",
+            "ref2",
+            "dout2"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S2_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S2_bp",
+            "vrefp",
+            "ref2",
+            "dout2"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S2_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S2_bn",
+            "vrefp",
+            "ref2",
+            "dout2"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S2_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S2_bn",
+            "vrefn",
+            "ref2",
+            "dout2"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S2_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S2_xp",
+            "S2_xn",
+            "S2_vpraw",
+            "S2_vnraw",
+            "en2"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S2_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S2_vpraw",
+            "n2p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S2_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S2_vnraw",
+            "n2n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S2_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n2p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S2_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n2n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S2_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n2p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S2_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n2n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S2_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S2_xp",
+            "S2_xn",
+            "ph2",
+            "dout2",
+            "dn2"
+          ],
+          "params": {
+            "offset": 0.005750537914757394,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": 0.005750537914757394,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE3",
+      "index": 3,
+      "sampling_phase": "ph2",
+      "hold_phase": "ph1",
+      "instances": [
+        {
+          "id": "S3_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n2p",
+            "S3_xp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S3_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n2n",
+            "S3_xn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S3_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n2n",
+            "S3_bp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S3_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n2p",
+            "S3_bn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S3_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S3_xp",
+            "S3_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S3_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S3_xn",
+            "S3_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S3_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S3_bp",
+            "vrefn",
+            "ref1",
+            "dout3"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S3_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S3_bp",
+            "vrefp",
+            "ref1",
+            "dout3"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S3_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S3_bn",
+            "vrefp",
+            "ref1",
+            "dout3"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S3_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S3_bn",
+            "vrefn",
+            "ref1",
+            "dout3"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S3_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S3_xp",
+            "S3_xn",
+            "S3_vpraw",
+            "S3_vnraw",
+            "en1"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S3_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S3_vpraw",
+            "n3p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S3_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S3_vnraw",
+            "n3n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S3_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n3p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S3_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n3n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S3_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n3p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S3_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n3n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S3_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S3_xp",
+            "S3_xn",
+            "ph1",
+            "dout3",
+            "dn3"
+          ],
+          "params": {
+            "offset": -0.011249955913304122,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": -0.011249955913304122,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE4",
+      "index": 4,
+      "sampling_phase": "ph1",
+      "hold_phase": "ph2",
+      "instances": [
+        {
+          "id": "S4_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n3p",
+            "S4_xp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S4_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n3n",
+            "S4_xn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S4_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n3n",
+            "S4_bp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S4_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n3p",
+            "S4_bn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S4_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S4_xp",
+            "S4_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S4_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S4_xn",
+            "S4_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S4_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S4_bp",
+            "vrefn",
+            "ref2",
+            "dout4"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S4_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S4_bp",
+            "vrefp",
+            "ref2",
+            "dout4"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S4_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S4_bn",
+            "vrefp",
+            "ref2",
+            "dout4"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S4_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S4_bn",
+            "vrefn",
+            "ref2",
+            "dout4"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S4_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S4_xp",
+            "S4_xn",
+            "S4_vpraw",
+            "S4_vnraw",
+            "en2"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S4_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S4_vpraw",
+            "n4p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S4_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S4_vnraw",
+            "n4n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S4_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n4p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S4_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n4n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S4_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n4p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S4_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n4n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S4_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S4_xp",
+            "S4_xn",
+            "ph2",
+            "dout4",
+            "dn4"
+          ],
+          "params": {
+            "offset": -0.006665317089730667,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": -0.006665317089730667,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE5",
+      "index": 5,
+      "sampling_phase": "ph2",
+      "hold_phase": "ph1",
+      "instances": [
+        {
+          "id": "S5_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n4p",
+            "S5_xp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S5_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n4n",
+            "S5_xn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S5_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n4n",
+            "S5_bp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S5_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n4p",
+            "S5_bn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S5_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S5_xp",
+            "S5_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S5_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S5_xn",
+            "S5_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S5_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S5_bp",
+            "vrefn",
+            "ref1",
+            "dout5"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S5_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S5_bp",
+            "vrefp",
+            "ref1",
+            "dout5"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S5_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S5_bn",
+            "vrefp",
+            "ref1",
+            "dout5"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S5_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S5_bn",
+            "vrefn",
+            "ref1",
+            "dout5"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S5_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S5_xp",
+            "S5_xn",
+            "S5_vpraw",
+            "S5_vnraw",
+            "en1"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S5_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S5_vpraw",
+            "n5p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S5_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S5_vnraw",
+            "n5n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S5_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n5p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S5_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n5n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S5_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n5p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S5_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n5n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S5_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S5_xp",
+            "S5_xn",
+            "ph1",
+            "dout5",
+            "dn5"
+          ],
+          "params": {
+            "offset": 0.007241319362044607,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": 0.007241319362044607,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE6",
+      "index": 6,
+      "sampling_phase": "ph1",
+      "hold_phase": "ph2",
+      "instances": [
+        {
+          "id": "S6_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n5p",
+            "S6_xp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S6_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n5n",
+            "S6_xn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S6_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n5n",
+            "S6_bp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S6_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n5p",
+            "S6_bn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S6_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S6_xp",
+            "S6_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S6_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S6_xn",
+            "S6_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S6_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S6_bp",
+            "vrefn",
+            "ref2",
+            "dout6"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S6_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S6_bp",
+            "vrefp",
+            "ref2",
+            "dout6"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S6_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S6_bn",
+            "vrefp",
+            "ref2",
+            "dout6"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S6_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S6_bn",
+            "vrefn",
+            "ref2",
+            "dout6"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S6_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S6_xp",
+            "S6_xn",
+            "S6_vpraw",
+            "S6_vnraw",
+            "en2"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S6_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S6_vpraw",
+            "n6p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S6_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S6_vnraw",
+            "n6n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S6_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n6p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S6_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n6n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S6_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n6p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S6_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n6n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S6_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S6_xp",
+            "S6_xn",
+            "ph2",
+            "dout6",
+            "dn6"
+          ],
+          "params": {
+            "offset": -0.008153383166056533,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": -0.008153383166056533,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE7",
+      "index": 7,
+      "sampling_phase": "ph2",
+      "hold_phase": "ph1",
+      "instances": [
+        {
+          "id": "S7_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n6p",
+            "S7_xp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S7_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n6n",
+            "S7_xn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S7_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n6n",
+            "S7_bp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S7_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n6p",
+            "S7_bn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S7_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S7_xp",
+            "S7_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S7_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S7_xn",
+            "S7_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S7_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S7_bp",
+            "vrefn",
+            "ref1",
+            "dout7"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S7_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S7_bp",
+            "vrefp",
+            "ref1",
+            "dout7"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S7_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S7_bn",
+            "vrefp",
+            "ref1",
+            "dout7"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S7_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S7_bn",
+            "vrefn",
+            "ref1",
+            "dout7"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S7_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S7_xp",
+            "S7_xn",
+            "S7_vpraw",
+            "S7_vnraw",
+            "en1"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S7_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S7_vpraw",
+            "n7p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S7_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S7_vnraw",
+            "n7n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S7_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n7p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S7_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n7n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S7_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n7p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S7_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n7n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S7_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S7_xp",
+            "S7_xn",
+            "ph1",
+            "dout7",
+            "dn7"
+          ],
+          "params": {
+            "offset": -0.0035897727190353705,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": -0.0035897727190353705,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE8",
+      "index": 8,
+      "sampling_phase": "ph1",
+      "hold_phase": "ph2",
+      "instances": [
+        {
+          "id": "S8_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n7p",
+            "S8_xp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S8_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n7n",
+            "S8_xn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S8_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n7n",
+            "S8_bp",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S8_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n7p",
+            "S8_bn",
+            "ph1",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S8_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S8_xp",
+            "S8_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S8_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S8_xn",
+            "S8_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S8_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S8_bp",
+            "vrefn",
+            "ref2",
+            "dout8"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S8_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S8_bp",
+            "vrefp",
+            "ref2",
+            "dout8"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S8_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S8_bn",
+            "vrefp",
+            "ref2",
+            "dout8"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S8_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S8_bn",
+            "vrefn",
+            "ref2",
+            "dout8"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S8_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S8_xp",
+            "S8_xn",
+            "S8_vpraw",
+            "S8_vnraw",
+            "en2"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S8_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S8_vpraw",
+            "n8p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S8_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S8_vnraw",
+            "n8n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S8_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n8p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S8_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n8n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S8_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n8p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S8_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n8n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S8_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S8_xp",
+            "S8_xn",
+            "ph2",
+            "dout8",
+            "dn8"
+          ],
+          "params": {
+            "offset": 0.01134965525868545,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": 0.01134965525868545,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "STAGE9",
+      "index": 9,
+      "sampling_phase": "ph2",
+      "hold_phase": "ph1",
+      "instances": [
+        {
+          "id": "S9_SW_SP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n8p",
+            "S9_xp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch P (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S9_SW_SN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n8n",
+            "S9_xn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "sampling switch N (top plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S9_SW_CP",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n8n",
+            "S9_bp",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch P (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S9_SW_CN",
+          "cell": "sw_ideal",
+          "nodes": [
+            "n8p",
+            "S9_bn",
+            "ph2",
+            "vdd"
+          ],
+          "params": {
+            "ron": 25.0,
+            "roff": 1000000000.0
+          },
+          "meta": {
+            "role": "cross-sampling switch N (bottom plate)",
+            "area_um2": 12,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 25.0,
+              "coff": 3e-16
+            }
+          }
+        },
+        {
+          "id": "S9_CS_P",
+          "cell": "capacitor",
+          "nodes": [
+            "S9_xp",
+            "S9_bp"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap P",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S9_CS_N",
+          "cell": "capacitor",
+          "nodes": [
+            "S9_xn",
+            "S9_bn"
+          ],
+          "params": {
+            "c": 2e-14
+          },
+          "meta": {
+            "role": "sampling cap N",
+            "area_um2": 80,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 2e-14,
+              "density": "MOM"
+            }
+          }
+        },
+        {
+          "id": "S9_R_BP_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S9_bp",
+            "vrefn",
+            "ref1",
+            "dout9"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefn when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S9_R_BP_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S9_bp",
+            "vrefp",
+            "ref1",
+            "dout9"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bp->vrefp when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S9_R_BN_P",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S9_bn",
+            "vrefp",
+            "ref1",
+            "dout9"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 0.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefp when D=1",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S9_R_BN_N",
+          "cell": "sw_ideal",
+          "nodes": [
+            "S9_bn",
+            "vrefn",
+            "ref1",
+            "dout9"
+          ],
+          "params": {
+            "ron": 20.0,
+            "roff": 1000000000.0,
+            "inv2": 1.0
+          },
+          "meta": {
+            "role": "ref switch: bn->vrefn when D=0",
+            "area_um2": 10,
+            "power_w": 0.0,
+            "nonidealities": {
+              "ron": 20.0
+            }
+          }
+        },
+        {
+          "id": "S9_SF",
+          "cell": "sf_ideal",
+          "nodes": [
+            "S9_xp",
+            "S9_xn",
+            "S9_vpraw",
+            "S9_vnraw",
+            "en1"
+          ],
+          "params": {
+            "gain": 0.9,
+            "cin": 1e-15
+          },
+          "meta": {
+            "role": "inter-stage source follower (50% duty power-gated)",
+            "area_um2": 380,
+            "power_w": 0.00025,
+            "nonidealities": {
+              "gain": 0.9,
+              "rout": 100.0,
+              "cout": 4e-15,
+              "cin": 1e-15,
+              "bias_mA": 0.5,
+              "duty": 0.5
+            }
+          }
+        },
+        {
+          "id": "S9_RSFP",
+          "cell": "resistor",
+          "nodes": [
+            "S9_vpraw",
+            "n9p"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (P)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S9_RSFN",
+          "cell": "resistor",
+          "nodes": [
+            "S9_vnraw",
+            "n9n"
+          ],
+          "params": {
+            "r": 100.0
+          },
+          "meta": {
+            "role": "SF finite output resistance (N)",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 100.0
+            }
+          }
+        },
+        {
+          "id": "S9_COFP",
+          "cell": "capacitor",
+          "nodes": [
+            "n9p",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap P",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S9_COFN",
+          "cell": "capacitor",
+          "nodes": [
+            "n9n",
+            "vss"
+          ],
+          "params": {
+            "c": 4e-15
+          },
+          "meta": {
+            "role": "SF output/load cap N",
+            "area_um2": 20,
+            "power_w": 0.0,
+            "nonidealities": {
+              "c": 4e-15
+            }
+          }
+        },
+        {
+          "id": "S9_RCP",
+          "cell": "resistor",
+          "nodes": [
+            "n9p",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper P",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S9_RCN",
+          "cell": "resistor",
+          "nodes": [
+            "n9n",
+            "vcm"
+          ],
+          "params": {
+            "r": 1000000.0
+          },
+          "meta": {
+            "role": "DC common-mode keeper N",
+            "area_um2": 30,
+            "power_w": 0.0,
+            "nonidealities": {
+              "r": 1000000.0
+            }
+          }
+        },
+        {
+          "id": "S9_CMP",
+          "cell": "cmp_latch",
+          "nodes": [
+            "S9_xp",
+            "S9_xn",
+            "ph1",
+            "dout9",
+            "dn9"
+          ],
+          "params": {
+            "offset": 0.011245574074783594,
+            "td0": 4e-12,
+            "tau_reg": 2e-12,
+            "tr": 4e-12,
+            "cin": 5e-16
+          },
+          "meta": {
+            "role": "1b latch comparator (offset, metastability)",
+            "area_um2": 300,
+            "power_w": 4.5e-05,
+            "nonidealities": {
+              "offset_v": 0.011245574074783594,
+              "td0": 4e-12,
+              "tau_reg": 2e-12,
+              "cin": 5e-16
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "auxiliary_estimate": {
+    "clock_gen_dist": {
+      "power_w": 0.003,
+      "note": "6GHz 2-phase gen + distribution, estimate"
+    },
+    "ref_buffer": {
+      "power_w": 0.0015,
+      "note": "VREFP/VREFN buffers, estimate"
+    },
+    "bias_boot": {
+      "power_w": 0.0008,
+      "note": "bias + bootstrap, estimate"
+    },
+    "digital_align": {
+      "power_w": 0.0005,
+      "note": "digital alignment/encoder, estimate"
+    }
+  }
+}

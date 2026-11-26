@@ -1,0 +1,43 @@
+// Clocked dynamic comparator with reference-embedded threshold (level-shift caps) and
+// return-to-zero outputs.
+//  smp : the level-shift capacitors track the input while smp is high and hold it at the smp
+//        falling edge (bottom-plate sampling instant of the comparator input network)
+//  clk : strobe on rising edge, reset on falling edge
+//  decision time = t0 + tau*ln(vl/|v|)  (regeneration, metastability). If reset arrives
+//  before the decision, both outputs stay low (metastable event, downstream latch holds).
+`include "constants.vams"
+`include "disciplines.vams"
+module cmp(inp, inm, smp, clk, op, on);
+  input inp, inm, smp, clk; output op, on;
+  electrical inp, inm, smp, clk, op, on;
+  parameter real vth = 0;
+  parameter real vos = 0;
+  parameter real vn  = 1.5e-3;
+  parameter real t0  = 15e-12;
+  parameter real tau = 6e-12;
+  parameter real vl  = 0.5;
+  parameter real tr  = 4e-12;
+  parameter real vdd = 1.0;
+  parameter real cin = 3e-15;
+  parameter integer seed = 1;
+  integer s, pend, dec;
+  real vs, v, tfire, xp, xn;
+  analog begin
+    @(initial_step) begin s = seed; pend = 0; tfire = 1; xp = 0; xn = 0; dec = 0; vs = 0; end
+    @(cross(V(smp)-0.5*vdd, -1)) vs = V(inp,inm);
+    @(cross(V(clk)-0.5*vdd, +1)) begin
+      v = vs - vth + vos + vn*$rdist_normal(s, 0, 1);
+      dec = (v >= 0) ? 1 : 0;
+      tfire = $abstime + t0 + tau*ln(vl/max(abs(v), 1e-12));
+      pend = 1;
+    end
+    @(timer(tfire)) begin
+      if (pend) begin xp = dec; xn = 1 - dec; pend = 0; end
+    end
+    @(cross(V(clk)-0.5*vdd, -1)) begin pend = 0; xp = 0; xn = 0; end
+    V(op) <+ transition(xp*vdd, 0, tr);
+    V(on) <+ transition(xn*vdd, 0, tr);
+    I(inp) <+ cin*ddt(V(inp));
+    I(inm) <+ cin*ddt(V(inm));
+  end
+endmodule

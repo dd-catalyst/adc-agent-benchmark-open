@@ -1,0 +1,36 @@
+// Ideal differential source-follower voltage buffer.
+// The finite output impedance / bandwidth is modelled OUTSIDE this module by a
+// series resistor and an output capacitor (see STAGE1B in the RNL), which keeps
+// the behavioural model numerically robust while still representing finite
+// output resistance, bandwidth and power gating.
+`include "constants.vams"
+`include "disciplines.vams"
+
+module sf_ideal (vinp, vinm, outp, outm, en);
+  input vinp, vinm, en;
+  output outp, outm;
+  electrical vinp, vinm, outp, outm, en;
+
+  parameter real gain = 0.90;
+  parameter real vcm  = 0.5;
+  parameter real vlo  = 0.10;
+  parameter real vhi  = 0.90;
+  parameter real vth  = 0.5;
+  parameter real smooth = 0.05;
+  parameter real cin  = 1.0e-15;
+  parameter real iq   = 0.175e-3;   // annotation only
+
+  real ena, vp, vm;
+  analog begin
+    ena = 0.5 * (1.0 + tanh((V(en) - vth) / smooth));
+    I(vinp, vinm) <+ ddt(cin * (V(vinp) - V(vinm)));
+    vp = vcm + gain * (V(vinp) - vcm);
+    vm = vcm + gain * (V(vinm) - vcm);
+    if (vp > vhi) vp = vhi;
+    if (vp < vlo) vp = vlo;
+    if (vm > vhi) vm = vhi;
+    if (vm < vlo) vm = vlo;
+    V(outp) <+ (1.0 - ena) * vcm + ena * vp;
+    V(outm) <+ (1.0 - ena) * vcm + ena * vm;
+  end
+endmodule

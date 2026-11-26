@@ -1,0 +1,37 @@
+// Class-AB push-pull source-follower buffer (complementary NMOS/PMOS followers with built-in
+// level shifts), ideal-device level.  Each device: smooth square law with mobility
+// degradation; body effect reduces the effective drive (gain 1/(1+gam)); finite output
+// conductance; quiescent current iq = 0.5*beta*vb^2 per device plus bias-branch overhead
+// kb*iq drawn from vdd.  Sourcing current comes from vdd, sinking current goes to gnd, so the
+// supply current of the netlist is the real buffer current.
+`include "constants.vams"
+`include "disciplines.vams"
+module sfab(in, out, vdd, gnd);
+  input in; inout out, vdd, gnd;
+  electrical in, out, vdd, gnd;
+  parameter real beta = 0.10;   // A/V^2 each device
+  parameter real vb   = 0.10;   // quiescent overdrive
+  parameter real gam  = 0.03;   // body-effect factor
+  parameter real vcm0 = 0.5;    // CM where the follower has zero level shift
+  parameter real lam  = 0.10;   // output conductance  go = lam*iq/0.1V
+  parameter real theta = 0.6;   // mobility degradation 1/V
+  parameter real kb   = 0.5;    // bias branch current = kb*iq
+  parameter real nf   = 1;
+  real ut, d, vn, vp, fn, fp, iN, iP, iq, gmt;
+  analog begin
+    ut = `P_K*$temperature/`P_Q;
+    iq = 0.5*beta*vb*vb/(1 + theta*vb);
+    d  = V(in) - V(out) - gam*(V(out) - vcm0);
+    vn = vb + d;  vp = vb - d;
+    fn = 2*1.3*ut*ln(1 + limexp(vn/(2*1.3*ut)));
+    fp = 2*1.3*ut*ln(1 + limexp(vp/(2*1.3*ut)));
+    iN = 0.5*beta*fn*fn/(1 + theta*fn);
+    iP = 0.5*beta*fp*fp/(1 + theta*fp);
+    gmt = beta*(fn + fp);
+    I(vdd, out) <+ iN;
+    I(out, gnd) <+ iP;
+    I(out, gnd) <+ lam*iq/0.1*(V(out) - vcm0);
+    I(vdd, gnd) <+ kb*iq;
+    I(out, gnd) <+ white_noise(nf*4*`P_K*$temperature*(2.0/3.0)*gmt, "channel");
+  end
+endmodule

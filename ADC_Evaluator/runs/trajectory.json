@@ -1,0 +1,60 @@
+{
+  "status": "MEASURED",
+  "spent": 6,
+  "auc": 0.85,
+  "auc_bounds": [
+    0.85,
+    0.85
+  ],
+  "final": 1.0,
+  "best_observed": 1.0,
+  "first_positive": 3,
+  "first_target": 3,
+  "target_censored": false,
+  "regressions": 0,
+  "checkpoints": [
+    {
+      "snapshot": "039236872060c4e7d9857af79ba082432552d44d6598f383440cd59daeda659f",
+      "cases": [
+        {
+          "id": "tone-197",
+          "passed": true,
+          "psf_sha256": "547b12b7efb2ebb3475f2340289370be815c4705534fd8707db87d9837ef8eea"
+        },
+        {
+          "id": "tone-511",
+          "passed": true,
+          "psf_sha256": "4145f0375d941b533ceeef8f94a37fa62a1c7dd95086d351338c1cdca9c6fcc4"
+        },
+        {
+          "id": "ramp",
+          "passed": true,
+          "psf_sha256": "7f0a579c51424744fab57745773dc3a2d34d9a4a1122a0ca9d882531139387a0"
+        }
+      ],
+      "quality": 1.0
+    },
+    {
+      "snapshot": "039236872060c4e7d9857af79ba082432552d44d6598f383440cd59daeda659f",
+      "cases": [
+        {
+          "id": "tone-197",
+          "passed": true,
+          "psf_sha256": "bb8affed78a1dfec6bcdd1ee6711f8985d369ce0df126f88eccaa73c91323fd7"
+        },
+        {
+          "id": "tone-511",
+          "passed": true,
+          "psf_sha256": "6299ebfd084786a97f478004ee581ad57832c62199e160d02295b58e3483ae57"
+        },
+        {
+          "id": "ramp",
+          "passed": true,
+          "psf_sha256": "d0985ec08560176f7848fa9a882e6b2dc3872e321f8e6467db54b4b41291a4aa"
+        }
+      ],
+      "quality": 1.0
+    }
+  ],
+  "scope": "evaluator replay only, public nominal functional quality; historical agent budget unknown"
+}

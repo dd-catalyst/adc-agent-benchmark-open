@@ -1,0 +1,130 @@
+{
+  "mode": "analytic_PDK_template_only",
+  "design": {
+    "topology": "sf_pipeline_10",
+    "size": 4
+  },
+  "cost": {
+    "instances": {
+      "sf": {
+        "area_um2": 4.8,
+        "static_w": 0.0002,
+        "energy_j": 0.0,
+        "gain": 0.88,
+        "rout_ohm": 275.0,
+        "cgg_f": 8e-15,
+        "gm_s": 0.0032,
+        "ft_hz": 63661977236.75813,
+        "slew_current_a": 0.0002,
+        "count": 22
+      },
+      "switch": {
+        "area_um2": 4.8,
+        "static_w": 0.0,
+        "energy_j": 8e-15,
+        "ron_ohm": 100.0,
+        "clock_cap_f": 8e-15,
+        "drain_cap_f": 4e-15,
+        "count": 80
+      },
+      "capacitor": {
+        "area_um2": 8.0,
+        "static_w": 0.0,
+        "energy_j": 0.0,
+        "c_f": 8e-15,
+        "noise_variance_v2": 5.177433749999999e-07,
+        "count": 20
+      },
+      "comparator": {
+        "area_um2": 4.8,
+        "static_w": 0.0002,
+        "energy_j": 3.2e-14,
+        "input_cap_f": 8e-15,
+        "noise_variance_v2": 5.177433749999999e-07,
+        "tau_s": 2.5000000000000003e-12,
+        "count": 10
+      },
+      "clock": {
+        "area_um2": 4.8,
+        "static_w": 0.0,
+        "energy_j": 8e-15,
+        "ron_ohm": 100.0,
+        "clock_cap_f": 8e-15,
+        "drain_cap_f": 4e-15,
+        "count": 4
+      },
+      "reference": {
+        "area_um2": 4.8,
+        "static_w": 0.0002,
+        "energy_j": 0.0,
+        "gain": 0.88,
+        "rout_ohm": 275.0,
+        "cgg_f": 8e-15,
+        "gm_s": 0.0032,
+        "ft_hz": 63661977236.75813,
+        "slew_current_a": 0.0002,
+        "count": 2
+      },
+      "logic": {
+        "area_um2": 4.8,
+        "static_w": 0.0,
+        "energy_j": 8e-15,
+        "count": 10
+      }
+    },
+    "estimated_power_mw": 13.232,
+    "estimated_area_mm2": 0.0007744000000000001
+  },
+  "cases": [
+    {
+      "metrics": {
+        "sndr_db": 41.891514954775374,
+        "sfdr_db": 57.1193379172285,
+        "alignment_rms_lsb": 0.4330127018922193
+      },
+      "checks": {
+        "output_codes": true,
+        "throughput": true,
+        "sndr": false,
+        "sfdr": true
+      },
+      "id": "tone-197",
+      "status": "MEASURED"
+    },
+    {
+      "metrics": {
+        "sndr_db": 42.04108587626486,
+        "sfdr_db": 57.52774167226957,
+        "alignment_rms_lsb": 0.42389562394532926
+      },
+      "checks": {
+        "output_codes": true,
+        "throughput": true,
+        "sndr": true,
+        "sfdr": true
+      },
+      "id": "tone-511",
+      "status": "MEASURED"
+    },
+    {
+      "metrics": {
+        "missing_codes": [],
+        "monotonic": false,
+        "dnl_max_abs": null,
+        "inl_max_abs": null,
+        "alignment_rms_lsb": 0.4318835925339142
+      },
+      "checks": {
+        "static": false
+      },
+      "id": "ramp",
+      "status": "MEASURED"
+    }
+  ],
+  "pilot_score": {
+    "lower": 16.0,
+    "upper": 94.0,
+    "tested_weight": 22.0,
+    "status": "PARTIAL"
+  }
+}

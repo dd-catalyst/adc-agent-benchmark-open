@@ -1,0 +1,31 @@
+// Clocked latch comparator (ideal-device model):
+//  - samples differential input at rising edge of clk
+//  - instance-programmable input offset
+//  - programmable regeneration/latch delay td and output rise time tr
+//  - differential input capacitance
+`include "constants.vams"
+`include "disciplines.vams"
+
+module cmp_latch (vinp, vinm, clk, dout, doutn);
+  input vinp, vinm, clk;
+  output dout, doutn;
+  electrical vinp, vinm, clk, dout, doutn;
+
+  parameter real offset = 0.0;     // V (differential)
+  parameter real td  = 18e-12;     // latch delay (s)
+  parameter real tr  = 6e-12;      // output transition time (s)
+  parameter real vdd = 1.0;
+  parameter real vth = 0.5;
+  parameter real cin = 0.5e-15;    // differential input cap (F)
+
+  real st;
+  analog begin
+    @(initial_step) st = 0.0;
+    I(vinp, vinm) <+ ddt(cin * (V(vinp) - V(vinm)));
+    @(cross(V(clk) - vth, +1)) begin
+      st = ((V(vinp) - V(vinm) + offset) >= 0.0) ? 1.0 : 0.0;
+    end
+    V(dout)  <+ transition(st * vdd, td, tr);
+    V(doutn) <+ transition((1.0 - st) * vdd, td, tr);
+  end
+endmodule

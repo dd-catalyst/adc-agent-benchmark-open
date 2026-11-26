@@ -1,0 +1,35 @@
+// Ideal differential source-follower (SF) voltage buffer.
+//  - finite DC gain (<1), input capacitance, output clipping
+//  - enable (power gating): when disabled, outputs collapse to vcm
+//  - finite output resistance / bandwidth is modelled OUTSIDE this module by
+//    a series R + shunt C network (keeps the behavioural model robust).
+`include "constants.vams"
+`include "disciplines.vams"
+
+module sf_ideal (vinp, vinm, outp, outm, en);
+  input vinp, vinm, en;
+  output outp, outm;
+  electrical vinp, vinm, outp, outm, en;
+
+  parameter real gain   = 0.88;
+  parameter real vcm    = 0.5;
+  parameter real vlo    = 0.10;   // output clip low
+  parameter real vhi    = 0.90;   // output clip high
+  parameter real vth    = 0.5;    // enable threshold
+  parameter real smooth = 0.05;
+  parameter real cin    = 1.0e-15;  // differential input cap (F)
+
+  real ena, vp, vm;
+  analog begin
+    ena = 0.5 * (1.0 + tanh((V(en) - vth) / smooth));
+    I(vinp, vinm) <+ ddt(cin * (V(vinp) - V(vinm)));
+    vp = vcm + gain * (V(vinp) - vcm);
+    vm = vcm + gain * (V(vinm) - vcm);
+    if (vp > vhi) vp = vhi;
+    if (vp < vlo) vp = vlo;
+    if (vm > vhi) vm = vhi;
+    if (vm < vlo) vm = vlo;
+    V(outp) <+ (1.0 - ena) * vcm + ena * vp;
+    V(outm) <+ (1.0 - ena) * vcm + ena * vm;
+  end
+endmodule

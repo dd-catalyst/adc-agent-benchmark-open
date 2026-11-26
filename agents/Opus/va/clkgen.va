@@ -1,0 +1,33 @@
+// Two-phase non-overlapping clock generator with aperture jitter on the sampling edge.
+// phi2 = THA track (sample at phi2 falling edge), phi1 = THA hold.
+`include "constants.vams"
+`include "disciplines.vams"
+module clkgen(clk, phi1, phi2);
+  input clk; output phi1, phi2;
+  electrical clk, phi1, phi2;
+  parameter real tno = 6e-12;   // non-overlap
+  parameter real td0 = 10e-12;  // nominal buffer delay
+  parameter real tj  = 50e-15;  // rms jitter of sampling edge
+  parameter real tr  = 6e-12;
+  parameter real vdd = 1.0;
+  parameter integer seed = 7;
+  integer s;
+  real t2f, t1r, t1f, t2r, x1, x2;
+  analog begin
+    @(initial_step) begin s = seed; x1 = 0; x2 = 0; t2f = 1; t1r = 1; t1f = 1; t2r = 1; end
+    @(cross(V(clk)-0.5*vdd, +1)) begin
+      t2f = $abstime + td0 + tj*$rdist_normal(s, 0, 1);
+      t1r = $abstime + td0 + tno;
+    end
+    @(cross(V(clk)-0.5*vdd, -1)) begin
+      t1f = $abstime + td0;
+      t2r = $abstime + td0 + tno;
+    end
+    @(timer(t2f)) x2 = 0;
+    @(timer(t1r)) x1 = 1;
+    @(timer(t1f)) x1 = 0;
+    @(timer(t2r)) x2 = 1;
+    V(phi1) <+ transition(x1*vdd, 0, tr);
+    V(phi2) <+ transition(x2*vdd, 0, tr);
+  end
+endmodule

@@ -1,0 +1,90 @@
+{
+  "killed": 14,
+  "total": 14,
+  "results": [
+    {
+      "id": "omit_feedback_parasitic",
+      "oracle": "test_feedback",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "wrong_fft_denominator",
+      "oracle": "test_fft",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "ignore_missing_code",
+      "oracle": "test_ramp",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "bypass_sample_association",
+      "oracle": "test_alignment",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "skip_manifest",
+      "oracle": "test_score",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "charge_unrun",
+      "oracle": "test_score",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "free_sf_current",
+      "oracle": "test_physics",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "omit_clock_cost",
+      "oracle": "test_cost",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "lost_aperture_jitter",
+      "oracle": "test_jitter",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "variance_as_rms",
+      "oracle": "test_thermal",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "constant_radix",
+      "oracle": "test_residue",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "reverse_direction",
+      "oracle": "test_hypothesis",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "best_as_final",
+      "oracle": "test_budget",
+      "killed": true,
+      "outcome": "KILLED"
+    },
+    {
+      "id": "accept_wrong_node",
+      "oracle": "test_psf",
+      "killed": true,
+      "outcome": "KILLED"
+    }
+  ]
+}

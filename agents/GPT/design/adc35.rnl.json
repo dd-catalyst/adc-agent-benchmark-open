@@ -1,0 +1,1562 @@
+{
+  "sampling_rate_hz": 6000000000.0,
+  "bits": 7,
+  "differential_vpp": 0.8,
+  "ports": {
+    "resistor": [
+      "p",
+      "n"
+    ],
+    "capacitor": [
+      "p",
+      "n"
+    ],
+    "vsource": [
+      "p",
+      "n"
+    ],
+    "track": [
+      "a",
+      "h",
+      "clk"
+    ],
+    "latch": [
+      "p",
+      "n",
+      "ref",
+      "cm",
+      "clk",
+      "q"
+    ],
+    "dac": [
+      "qc0",
+      "qc1",
+      "qc2",
+      "qc3",
+      "qc4",
+      "qc5",
+      "qc6",
+      "t0",
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "out"
+    ],
+    "residue": [
+      "p",
+      "n",
+      "d",
+      "cm",
+      "op",
+      "on"
+    ],
+    "encode": [
+      "qc0",
+      "qc1",
+      "qc2",
+      "qc3",
+      "qc4",
+      "qc5",
+      "qc6",
+      "qf0",
+      "qf1",
+      "qf2",
+      "qf3",
+      "qf4",
+      "qf5",
+      "qf6",
+      "qf7",
+      "qf8",
+      "qf9",
+      "qf10",
+      "qf11",
+      "qf12",
+      "qf13",
+      "qf14",
+      "qf15",
+      "qf16",
+      "qf17",
+      "qf18",
+      "qf19",
+      "qf20",
+      "qf21",
+      "qf22",
+      "qf23",
+      "qf24",
+      "qf25",
+      "qf26",
+      "qf27",
+      "qf28",
+      "qf29",
+      "qf30",
+      "reg",
+      "b0",
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "b5",
+      "b6"
+    ],
+    "ADC35": [
+      "ip",
+      "im",
+      "trk",
+      "cc",
+      "fc",
+      "reg",
+      "hi",
+      "lo",
+      "cm",
+      "b0",
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "b5",
+      "b6"
+    ]
+  },
+  "models": {
+    "track": {
+      "intent": "finite Ron/Roff sampling switch"
+    },
+    "latch": {
+      "intent": "clocked comparator with input and reference capacitance"
+    },
+    "dac": {
+      "intent": "thermometer count, buffered tap selector"
+    },
+    "residue": {
+      "intent": "clipped differential transconductor and finite output resistance"
+    },
+    "encode": {
+      "intent": "registered overlap correction and binary outputs"
+    },
+    "resistor": {
+      "intent": "passive conductance"
+    },
+    "capacitor": {
+      "intent": "charge storage"
+    },
+    "vsource": {
+      "intent": "testbench stimulus"
+    },
+    "ADC35": {
+      "intent": "single-channel converter"
+    }
+  },
+  "cells": {
+    "ADC35": [
+      {
+        "name": "Rref0",
+        "model": "resistor",
+        "nodes": [
+          "lo",
+          "tap1"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref1",
+        "model": "resistor",
+        "nodes": [
+          "tap1",
+          "tap2"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref2",
+        "model": "resistor",
+        "nodes": [
+          "tap2",
+          "tap3"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref3",
+        "model": "resistor",
+        "nodes": [
+          "tap3",
+          "tap4"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref4",
+        "model": "resistor",
+        "nodes": [
+          "tap4",
+          "tap5"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref5",
+        "model": "resistor",
+        "nodes": [
+          "tap5",
+          "tap6"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref6",
+        "model": "resistor",
+        "nodes": [
+          "tap6",
+          "tap7"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref7",
+        "model": "resistor",
+        "nodes": [
+          "tap7",
+          "tap8"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref8",
+        "model": "resistor",
+        "nodes": [
+          "tap8",
+          "tap9"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref9",
+        "model": "resistor",
+        "nodes": [
+          "tap9",
+          "tap10"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref10",
+        "model": "resistor",
+        "nodes": [
+          "tap10",
+          "tap11"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref11",
+        "model": "resistor",
+        "nodes": [
+          "tap11",
+          "tap12"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref12",
+        "model": "resistor",
+        "nodes": [
+          "tap12",
+          "tap13"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref13",
+        "model": "resistor",
+        "nodes": [
+          "tap13",
+          "tap14"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref14",
+        "model": "resistor",
+        "nodes": [
+          "tap14",
+          "tap15"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref15",
+        "model": "resistor",
+        "nodes": [
+          "tap15",
+          "tap16"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref16",
+        "model": "resistor",
+        "nodes": [
+          "tap16",
+          "tap17"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref17",
+        "model": "resistor",
+        "nodes": [
+          "tap17",
+          "tap18"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref18",
+        "model": "resistor",
+        "nodes": [
+          "tap18",
+          "tap19"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref19",
+        "model": "resistor",
+        "nodes": [
+          "tap19",
+          "tap20"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref20",
+        "model": "resistor",
+        "nodes": [
+          "tap20",
+          "tap21"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref21",
+        "model": "resistor",
+        "nodes": [
+          "tap21",
+          "tap22"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref22",
+        "model": "resistor",
+        "nodes": [
+          "tap22",
+          "tap23"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref23",
+        "model": "resistor",
+        "nodes": [
+          "tap23",
+          "tap24"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref24",
+        "model": "resistor",
+        "nodes": [
+          "tap24",
+          "tap25"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref25",
+        "model": "resistor",
+        "nodes": [
+          "tap25",
+          "tap26"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref26",
+        "model": "resistor",
+        "nodes": [
+          "tap26",
+          "tap27"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref27",
+        "model": "resistor",
+        "nodes": [
+          "tap27",
+          "tap28"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref28",
+        "model": "resistor",
+        "nodes": [
+          "tap28",
+          "tap29"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref29",
+        "model": "resistor",
+        "nodes": [
+          "tap29",
+          "tap30"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref30",
+        "model": "resistor",
+        "nodes": [
+          "tap30",
+          "tap31"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Rref31",
+        "model": "resistor",
+        "nodes": [
+          "tap31",
+          "hi"
+        ],
+        "parameters": "r=60"
+      },
+      {
+        "name": "Sp",
+        "model": "track",
+        "nodes": [
+          "ip",
+          "hp",
+          "trk"
+        ],
+        "parameters": ""
+      },
+      {
+        "name": "Chp",
+        "model": "capacitor",
+        "nodes": [
+          "hp",
+          "cm"
+        ],
+        "parameters": "c=64f"
+      },
+      {
+        "name": "Cop",
+        "model": "capacitor",
+        "nodes": [
+          "rp",
+          "cm"
+        ],
+        "parameters": "c=20f"
+      },
+      {
+        "name": "Sm",
+        "model": "track",
+        "nodes": [
+          "im",
+          "hm",
+          "trk"
+        ],
+        "parameters": ""
+      },
+      {
+        "name": "Chm",
+        "model": "capacitor",
+        "nodes": [
+          "hm",
+          "cm"
+        ],
+        "parameters": "c=64f"
+      },
+      {
+        "name": "Com",
+        "model": "capacitor",
+        "nodes": [
+          "rm",
+          "cm"
+        ],
+        "parameters": "c=20f"
+      },
+      {
+        "name": "XC0",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap4",
+          "cm",
+          "cc",
+          "qc0"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XC1",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap8",
+          "cm",
+          "cc",
+          "qc1"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XC2",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap12",
+          "cm",
+          "cc",
+          "qc2"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XC3",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap16",
+          "cm",
+          "cc",
+          "qc3"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XC4",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap20",
+          "cm",
+          "cc",
+          "qc4"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XC5",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap24",
+          "cm",
+          "cc",
+          "qc5"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XC6",
+        "model": "latch",
+        "nodes": [
+          "hp",
+          "hm",
+          "tap28",
+          "cm",
+          "cc",
+          "qc6"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XD",
+        "model": "dac",
+        "nodes": [
+          "qc0",
+          "qc1",
+          "qc2",
+          "qc3",
+          "qc4",
+          "qc5",
+          "qc6",
+          "tap2",
+          "tap6",
+          "tap10",
+          "tap14",
+          "tap18",
+          "tap22",
+          "tap26",
+          "tap30",
+          "vd"
+        ],
+        "parameters": ""
+      },
+      {
+        "name": "Cd",
+        "model": "capacitor",
+        "nodes": [
+          "vd",
+          "cm"
+        ],
+        "parameters": "c=20f"
+      },
+      {
+        "name": "XA",
+        "model": "residue",
+        "nodes": [
+          "hp",
+          "hm",
+          "vd",
+          "cm",
+          "rp",
+          "rm"
+        ],
+        "parameters": "rout=RA gain=3.99"
+      },
+      {
+        "name": "XF0",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap1",
+          "cm",
+          "fc",
+          "qf0"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF1",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap2",
+          "cm",
+          "fc",
+          "qf1"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF2",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap3",
+          "cm",
+          "fc",
+          "qf2"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF3",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap4",
+          "cm",
+          "fc",
+          "qf3"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF4",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap5",
+          "cm",
+          "fc",
+          "qf4"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF5",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap6",
+          "cm",
+          "fc",
+          "qf5"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF6",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap7",
+          "cm",
+          "fc",
+          "qf6"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF7",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap8",
+          "cm",
+          "fc",
+          "qf7"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF8",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap9",
+          "cm",
+          "fc",
+          "qf8"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF9",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap10",
+          "cm",
+          "fc",
+          "qf9"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF10",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap11",
+          "cm",
+          "fc",
+          "qf10"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF11",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap12",
+          "cm",
+          "fc",
+          "qf11"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF12",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap13",
+          "cm",
+          "fc",
+          "qf12"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF13",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap14",
+          "cm",
+          "fc",
+          "qf13"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF14",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap15",
+          "cm",
+          "fc",
+          "qf14"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF15",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap16",
+          "cm",
+          "fc",
+          "qf15"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF16",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap17",
+          "cm",
+          "fc",
+          "qf16"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF17",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap18",
+          "cm",
+          "fc",
+          "qf17"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF18",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap19",
+          "cm",
+          "fc",
+          "qf18"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF19",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap20",
+          "cm",
+          "fc",
+          "qf19"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF20",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap21",
+          "cm",
+          "fc",
+          "qf20"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF21",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap22",
+          "cm",
+          "fc",
+          "qf21"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF22",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap23",
+          "cm",
+          "fc",
+          "qf22"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF23",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap24",
+          "cm",
+          "fc",
+          "qf23"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF24",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap25",
+          "cm",
+          "fc",
+          "qf24"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF25",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap26",
+          "cm",
+          "fc",
+          "qf25"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF26",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap27",
+          "cm",
+          "fc",
+          "qf26"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF27",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap28",
+          "cm",
+          "fc",
+          "qf27"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF28",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap29",
+          "cm",
+          "fc",
+          "qf28"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF29",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap30",
+          "cm",
+          "fc",
+          "qf29"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XF30",
+        "model": "latch",
+        "nodes": [
+          "rp",
+          "rm",
+          "tap31",
+          "cm",
+          "fc",
+          "qf30"
+        ],
+        "parameters": "td=9p"
+      },
+      {
+        "name": "XE",
+        "model": "encode",
+        "nodes": [
+          "qc0",
+          "qc1",
+          "qc2",
+          "qc3",
+          "qc4",
+          "qc5",
+          "qc6",
+          "qf0",
+          "qf1",
+          "qf2",
+          "qf3",
+          "qf4",
+          "qf5",
+          "qf6",
+          "qf7",
+          "qf8",
+          "qf9",
+          "qf10",
+          "qf11",
+          "qf12",
+          "qf13",
+          "qf14",
+          "qf15",
+          "qf16",
+          "qf17",
+          "qf18",
+          "qf19",
+          "qf20",
+          "qf21",
+          "qf22",
+          "qf23",
+          "qf24",
+          "qf25",
+          "qf26",
+          "qf27",
+          "qf28",
+          "qf29",
+          "qf30",
+          "reg",
+          "b0",
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6"
+        ],
+        "parameters": ""
+      },
+      {
+        "name": "Clb0",
+        "model": "capacitor",
+        "nodes": [
+          "b0",
+          "0"
+        ],
+        "parameters": "c=3f"
+      },
+      {
+        "name": "Clb1",
+        "model": "capacitor",
+        "nodes": [
+          "b1",
+          "0"
+        ],
+        "parameters": "c=3f"
+      },
+      {
+        "name": "Clb2",
+        "model": "capacitor",
+        "nodes": [
+          "b2",
+          "0"
+        ],
+        "parameters": "c=3f"
+      },
+      {
+        "name": "Clb3",
+        "model": "capacitor",
+        "nodes": [
+          "b3",
+          "0"
+        ],
+        "parameters": "c=3f"
+      },
+      {
+        "name": "Clb4",
+        "model": "capacitor",
+        "nodes": [
+          "b4",
+          "0"
+        ],
+        "parameters": "c=3f"
+      },
+      {
+        "name": "Clb5",
+        "model": "capacitor",
+        "nodes": [
+          "b5",
+          "0"
+        ],
+        "parameters": "c=3f"
+      },
+      {
+        "name": "Clb6",
+        "model": "capacitor",
+        "nodes": [
+          "b6",
+          "0"
+        ],
+        "parameters": "c=3f"
+      }
+    ],
+    "TB_sine": [
+      {
+        "name": "Vvhi",
+        "model": "vsource",
+        "nodes": [
+          "vhi",
+          "0"
+        ],
+        "parameters": "dc=0.901"
+      },
+      {
+        "name": "Vvlo",
+        "model": "vsource",
+        "nodes": [
+          "vlo",
+          "0"
+        ],
+        "parameters": "dc=0.099"
+      },
+      {
+        "name": "Vcm",
+        "model": "vsource",
+        "nodes": [
+          "cm",
+          "0"
+        ],
+        "parameters": "dc=0.5"
+      },
+      {
+        "name": "Rhi",
+        "model": "resistor",
+        "nodes": [
+          "vhi",
+          "hi"
+        ],
+        "parameters": "r=2.4"
+      },
+      {
+        "name": "Chi",
+        "model": "capacitor",
+        "nodes": [
+          "hi",
+          "0"
+        ],
+        "parameters": "c=300f"
+      },
+      {
+        "name": "Rlo",
+        "model": "resistor",
+        "nodes": [
+          "vlo",
+          "lo"
+        ],
+        "parameters": "r=2.4"
+      },
+      {
+        "name": "Clo",
+        "model": "capacitor",
+        "nodes": [
+          "lo",
+          "0"
+        ],
+        "parameters": "c=300f"
+      },
+      {
+        "name": "Vinp",
+        "model": "vsource",
+        "nodes": [
+          "sp",
+          "0"
+        ],
+        "parameters": "type=sine dc=0.5 ampl=0.178250187627 freq=FIN"
+      },
+      {
+        "name": "Rinp",
+        "model": "resistor",
+        "nodes": [
+          "sp",
+          "ip"
+        ],
+        "parameters": "r=25"
+      },
+      {
+        "name": "Vinm",
+        "model": "vsource",
+        "nodes": [
+          "sm",
+          "0"
+        ],
+        "parameters": "type=sine dc=0.5 ampl=-0.178250187627 freq=FIN"
+      },
+      {
+        "name": "Rinm",
+        "model": "resistor",
+        "nodes": [
+          "sm",
+          "im"
+        ],
+        "parameters": "r=25"
+      },
+      {
+        "name": "Vtrk",
+        "model": "vsource",
+        "nodes": [
+          "trk",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=3p rise=2p fall=2p width=70p period=T"
+      },
+      {
+        "name": "Vcc",
+        "model": "vsource",
+        "nodes": [
+          "cc",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=79p rise=2p fall=2p width=12p period=T"
+      },
+      {
+        "name": "Vfc",
+        "model": "vsource",
+        "nodes": [
+          "fc",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=152p rise=2p fall=2p width=8p period=T"
+      },
+      {
+        "name": "Vreg",
+        "model": "vsource",
+        "nodes": [
+          "reg",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=14p rise=2p fall=2p width=8p period=T"
+      },
+      {
+        "name": "U",
+        "model": "ADC35",
+        "nodes": [
+          "ip",
+          "im",
+          "trk",
+          "cc",
+          "fc",
+          "reg",
+          "hi",
+          "lo",
+          "cm",
+          "b0",
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6"
+        ],
+        "parameters": ""
+      }
+    ],
+    "TB_ramp": [
+      {
+        "name": "Vvhi",
+        "model": "vsource",
+        "nodes": [
+          "vhi",
+          "0"
+        ],
+        "parameters": "dc=0.901"
+      },
+      {
+        "name": "Vvlo",
+        "model": "vsource",
+        "nodes": [
+          "vlo",
+          "0"
+        ],
+        "parameters": "dc=0.099"
+      },
+      {
+        "name": "Vcm",
+        "model": "vsource",
+        "nodes": [
+          "cm",
+          "0"
+        ],
+        "parameters": "dc=0.5"
+      },
+      {
+        "name": "Rhi",
+        "model": "resistor",
+        "nodes": [
+          "vhi",
+          "hi"
+        ],
+        "parameters": "r=2.4"
+      },
+      {
+        "name": "Chi",
+        "model": "capacitor",
+        "nodes": [
+          "hi",
+          "0"
+        ],
+        "parameters": "c=300f"
+      },
+      {
+        "name": "Rlo",
+        "model": "resistor",
+        "nodes": [
+          "vlo",
+          "lo"
+        ],
+        "parameters": "r=2.4"
+      },
+      {
+        "name": "Clo",
+        "model": "capacitor",
+        "nodes": [
+          "lo",
+          "0"
+        ],
+        "parameters": "c=300f"
+      },
+      {
+        "name": "Vinp",
+        "model": "vsource",
+        "nodes": [
+          "sp",
+          "0"
+        ],
+        "parameters": "type=pwl wave=[0 0.29600000000000004 (4*T) 0.29600000000000004 (4100*T) 0.704 (4106*T) 0.704]"
+      },
+      {
+        "name": "Rinp",
+        "model": "resistor",
+        "nodes": [
+          "sp",
+          "ip"
+        ],
+        "parameters": "r=25"
+      },
+      {
+        "name": "Vinm",
+        "model": "vsource",
+        "nodes": [
+          "sm",
+          "0"
+        ],
+        "parameters": "type=pwl wave=[0 0.704 (4*T) 0.704 (4100*T) 0.29600000000000004 (4106*T) 0.29600000000000004]"
+      },
+      {
+        "name": "Rinm",
+        "model": "resistor",
+        "nodes": [
+          "sm",
+          "im"
+        ],
+        "parameters": "r=25"
+      },
+      {
+        "name": "Vtrk",
+        "model": "vsource",
+        "nodes": [
+          "trk",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=3p rise=2p fall=2p width=70p period=T"
+      },
+      {
+        "name": "Vcc",
+        "model": "vsource",
+        "nodes": [
+          "cc",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=79p rise=2p fall=2p width=12p period=T"
+      },
+      {
+        "name": "Vfc",
+        "model": "vsource",
+        "nodes": [
+          "fc",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=152p rise=2p fall=2p width=8p period=T"
+      },
+      {
+        "name": "Vreg",
+        "model": "vsource",
+        "nodes": [
+          "reg",
+          "0"
+        ],
+        "parameters": "type=pulse val0=0 val1=1 delay=14p rise=2p fall=2p width=8p period=T"
+      },
+      {
+        "name": "U",
+        "model": "ADC35",
+        "nodes": [
+          "ip",
+          "im",
+          "trk",
+          "cc",
+          "fc",
+          "reg",
+          "hi",
+          "lo",
+          "cm",
+          "b0",
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6"
+        ],
+        "parameters": ""
+      }
+    ]
+  },
+  "cases": {
+    "slow": [
+      499,
+      450,
+      "TB_sine"
+    ],
+    "nyq": [
+      499,
+      200,
+      "TB_sine"
+    ],
+    "low": [
+      17,
+      200,
+      "TB_sine"
+    ],
+    "ramp": [
+      0,
+      200,
+      "TB_ramp"
+    ]
+  },
+  "checks": {
+    "near_nyquist_sndr_db_min": 40,
+    "missing_codes_max": 0,
+    "abs_dnl_lsb_max": 0.5,
+    "abs_inl_lsb_max": 0.75
+  },
+  "time_origin": "rising trk center at 4 ps, aperture near 76 ps; read at n*T+26 ps for preceding aperture",
+  "top": "ADC35",
+  "rnl_version": "1.0",
+  "model_defaults": {
+    "track": {
+      "source": "design/cells.va",
+      "ron_ohm": 38,
+      "roff_ohm": 100000000000.0,
+      "clock_smoothing_V": 0.06
+    },
+    "latch": {
+      "source": "design/cells.va",
+      "cin_each_F": 5.5e-16,
+      "cref_F": 3e-16,
+      "rout_ohm": 90,
+      "td_s": 9e-12,
+      "transition_s": 2e-12,
+      "offset_V": 0
+    },
+    "dac": {
+      "source": "design/cells.va",
+      "rout_ohm": 80,
+      "type": "buffered resistor-string tap selector"
+    },
+    "residue": {
+      "source": "design/cells.va",
+      "gain": 3.99,
+      "rout_each_ohm": 200,
+      "limit_differential_V": 0.44
+    },
+    "encode": {
+      "source": "design/encode.va",
+      "equation": "clip(16*coarse+fine-8,0,127)",
+      "rout_ohm": 100,
+      "td_s": 4e-12
+    }
+  },
+  "statistical_assumptions": {
+    "source": "tools/behavior.py",
+    "temperature_K": 300,
+    "aperture_jitter_rms_s": 7e-14,
+    "amplifier_input_noise_rms_V": 0.00045,
+    "coarse_offset_sigma_V": 0.003,
+    "fine_offset_sigma_V": 0.0018,
+    "coarse_noise_rms_V": 0.001,
+    "fine_noise_rms_V": 0.0015,
+    "ladder_segment_fraction_sigma": 0.003,
+    "gain_fraction_sigma": 0.004
+  },
+  "budget_assumptions": {
+    "supply_V": 1,
+    "comparator_energy_J": 1.2e-14,
+    "comparator_area_um2": 10,
+    "capacitor_density_fF_um2": 2,
+    "routed_overhead_fraction": 0.3,
+    "amplifier_gm_Id_per_V": 12,
+    "notes": "Planning estimates only. Behavioral sources do not model total supply current."
+  }
+}

@@ -1,0 +1,43 @@
+// Clocked latch comparator (ideal-device model), WITH metastability:
+//  - samples differential input at rising edge of clk
+//  - instance-programmable input offset
+//  - input-dependent regeneration delay:
+//        td = td0 + tau_reg * ln( VDD/2 / |vin| )
+//    small inputs -> late decisions (real latch behaviour), bounded by tdmax.
+//  - programmable output rise time tr, differential input cap cin.
+`include "constants.vams"
+`include "disciplines.vams"
+
+module cmp_latch (vinp, vinm, clk, dout, doutn);
+  input vinp, vinm, clk;
+  output dout, doutn;
+  electrical vinp, vinm, clk, dout, doutn;
+
+  parameter real offset  = 0.0;      // input offset (V, differential)
+  parameter real td0     = 4e-12;    // fixed part of latch delay (s)
+  parameter real tau_reg = 6e-12;    // regeneration time constant (s)
+  parameter real tdmax   = 60e-12;   // bounded max delay (s)
+  parameter real tdmin   = 1.5e-12;  // bounded min delay (s)
+  parameter real tr      = 4e-12;    // output transition time (s)
+  parameter real vdd     = 1.0;
+  parameter real vth     = 0.5;
+  parameter real cin     = 0.5e-15;  // differential input cap (F)
+  parameter real vfloor  = 1.0e-6;   // |vin| floor for the log (V)
+
+  real st, vin, td_act;
+  analog begin
+    @(initial_step) begin
+      st = 0.0; td_act = td0;
+    end
+    I(vinp, vinm) <+ ddt(cin * (V(vinp) - V(vinm)));
+    @(cross(V(clk) - vth, +1)) begin
+      vin = V(vinp) - V(vinm) + offset;
+      st  = (vin >= 0.0) ? 1.0 : 0.0;
+      td_act = td0 + tau_reg * ln(0.5 * vdd / max(abs(vin), vfloor));
+      if (td_act > tdmax) td_act = tdmax;
+      if (td_act < tdmin) td_act = tdmin;
+    end
+    V(dout)  <+ transition(st * vdd, td_act, tr);
+    V(doutn) <+ transition((1.0 - st) * vdd, td_act, tr);
+  end
+endmodule

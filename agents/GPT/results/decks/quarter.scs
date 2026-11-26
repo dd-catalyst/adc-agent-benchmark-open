@@ -1,0 +1,113 @@
+simulator lang=spectre
+global 0
+parameters T=1.6666666666666666e-10 FIN=2923828125 RA=200
+ahdl_include "cells.va"
+ahdl_include "encode.va"
+subckt ADC35 (ip im trk cc fc reg hi lo cm b0 b1 b2 b3 b4 b5 b6)
+Rref31 (tap31 hi ) resistor r=60
+Rref30 (tap30 tap31 ) resistor r=60
+Rref29 (tap29 tap30 ) resistor r=60
+Rref28 (tap28 tap29 ) resistor r=60
+Rref27 (tap27 tap28 ) resistor r=60
+Rref26 (tap26 tap27 ) resistor r=60
+Rref25 (tap25 tap26 ) resistor r=60
+Rref24 (tap24 tap25 ) resistor r=60
+Rref23 (tap23 tap24 ) resistor r=60
+Rref22 (tap22 tap23 ) resistor r=60
+Rref21 (tap21 tap22 ) resistor r=60
+Rref20 (tap20 tap21 ) resistor r=60
+Rref19 (tap19 tap20 ) resistor r=60
+Rref18 (tap18 tap19 ) resistor r=60
+Rref17 (tap17 tap18 ) resistor r=60
+Rref16 (tap16 tap17 ) resistor r=60
+Rref15 (tap15 tap16 ) resistor r=60
+Rref14 (tap14 tap15 ) resistor r=60
+Rref13 (tap13 tap14 ) resistor r=60
+Rref12 (tap12 tap13 ) resistor r=60
+Rref11 (tap11 tap12 ) resistor r=60
+Rref10 (tap10 tap11 ) resistor r=60
+Rref9 (tap9 tap10 ) resistor r=60
+Rref8 (tap8 tap9 ) resistor r=60
+Rref7 (tap7 tap8 ) resistor r=60
+Rref6 (tap6 tap7 ) resistor r=60
+Rref5 (tap5 tap6 ) resistor r=60
+Rref4 (tap4 tap5 ) resistor r=60
+Rref3 (tap3 tap4 ) resistor r=60
+Rref2 (tap2 tap3 ) resistor r=60
+Rref1 (tap1 tap2 ) resistor r=60
+Rref0 (lo tap1 ) resistor r=60
+Sm (im hm trk ) track 
+Sp (ip hp trk ) track 
+Clb6 (b6 0 ) capacitor c=3f
+Clb5 (b5 0 ) capacitor c=3f
+Clb4 (b4 0 ) capacitor c=3f
+Clb3 (b3 0 ) capacitor c=3f
+Clb2 (b2 0 ) capacitor c=3f
+Clb1 (b1 0 ) capacitor c=3f
+Clb0 (b0 0 ) capacitor c=3f
+Cd (vd cm ) capacitor c=20f
+Com (rm cm ) capacitor c=20f
+Chm (hm cm ) capacitor c=64f
+Cop (rp cm ) capacitor c=20f
+Chp (hp cm ) capacitor c=64f
+XF30 (rp rm tap31 cm fc qf30 ) latch td=9p
+XF29 (rp rm tap30 cm fc qf29 ) latch td=9p
+XF28 (rp rm tap29 cm fc qf28 ) latch td=9p
+XF27 (rp rm tap28 cm fc qf27 ) latch td=9p
+XF26 (rp rm tap27 cm fc qf26 ) latch td=9p
+XF25 (rp rm tap26 cm fc qf25 ) latch td=9p
+XF24 (rp rm tap25 cm fc qf24 ) latch td=9p
+XF23 (rp rm tap24 cm fc qf23 ) latch td=9p
+XF22 (rp rm tap23 cm fc qf22 ) latch td=9p
+XF21 (rp rm tap22 cm fc qf21 ) latch td=9p
+XF20 (rp rm tap21 cm fc qf20 ) latch td=9p
+XF19 (rp rm tap20 cm fc qf19 ) latch td=9p
+XF18 (rp rm tap19 cm fc qf18 ) latch td=9p
+XF17 (rp rm tap18 cm fc qf17 ) latch td=9p
+XF16 (rp rm tap17 cm fc qf16 ) latch td=9p
+XF15 (rp rm tap16 cm fc qf15 ) latch td=9p
+XF14 (rp rm tap15 cm fc qf14 ) latch td=9p
+XF13 (rp rm tap14 cm fc qf13 ) latch td=9p
+XF12 (rp rm tap13 cm fc qf12 ) latch td=9p
+XF11 (rp rm tap12 cm fc qf11 ) latch td=9p
+XF10 (rp rm tap11 cm fc qf10 ) latch td=9p
+XF9 (rp rm tap10 cm fc qf9 ) latch td=9p
+XF8 (rp rm tap9 cm fc qf8 ) latch td=9p
+XF7 (rp rm tap8 cm fc qf7 ) latch td=9p
+XF6 (rp rm tap7 cm fc qf6 ) latch td=9p
+XF5 (rp rm tap6 cm fc qf5 ) latch td=9p
+XF4 (rp rm tap5 cm fc qf4 ) latch td=9p
+XF3 (rp rm tap4 cm fc qf3 ) latch td=9p
+XF2 (rp rm tap3 cm fc qf2 ) latch td=9p
+XF1 (rp rm tap2 cm fc qf1 ) latch td=9p
+XF0 (rp rm tap1 cm fc qf0 ) latch td=9p
+XC6 (hp hm tap28 cm cc qc6 ) latch td=9p
+XC5 (hp hm tap24 cm cc qc5 ) latch td=9p
+XC4 (hp hm tap20 cm cc qc4 ) latch td=9p
+XC3 (hp hm tap16 cm cc qc3 ) latch td=9p
+XC2 (hp hm tap12 cm cc qc2 ) latch td=9p
+XC1 (hp hm tap8 cm cc qc1 ) latch td=9p
+XC0 (hp hm tap4 cm cc qc0 ) latch td=9p
+XD (qc0 qc1 qc2 qc3 qc4 qc5 qc6 tap2 tap6 tap10 tap14 tap18 tap22 tap26 tap30 vd ) dac 
+XA (hp hm vd cm rp rm ) residue rout=RA gain=3.99
+XE (qc0 qc1 qc2 qc3 qc4 qc5 qc6 qf0 qf1 qf2 qf3 qf4 qf5 qf6 qf7 qf8 qf9 qf10 qf11 qf12 qf13 qf14 qf15 qf16 qf17 qf18 qf19 qf20 qf21 qf22 qf23 qf24 qf25 qf26 qf27 qf28 qf29 qf30 reg b0 b1 b2 b3 b4 b5 b6 ) encode 
+ends ADC35
+Vreg (reg 0 ) vsource type=pulse val0=0 val1=1 delay=14p rise=2p fall=2p width=8p period=T
+Vfc (fc 0 ) vsource type=pulse val0=0 val1=1 delay=152p rise=2p fall=2p width=8p period=T
+Vcc (cc 0 ) vsource type=pulse val0=0 val1=1 delay=79p rise=2p fall=2p width=12p period=T
+Vtrk (trk 0 ) vsource type=pulse val0=0 val1=1 delay=3p rise=2p fall=2p width=70p period=T
+Vinm (sm 0 ) vsource type=sine dc=0.5 ampl=-0.178250187627 freq=FIN
+Vinp (sp 0 ) vsource type=sine dc=0.5 ampl=0.178250187627 freq=FIN
+Vcm (cm 0 ) vsource dc=0.5
+Vvlo (vlo 0 ) vsource dc=0.099
+Vvhi (vhi 0 ) vsource dc=0.901
+Rinm (sm im ) resistor r=25
+Rinp (sp ip ) resistor r=25
+Rlo (vlo lo ) resistor r=2.4
+Rhi (vhi hi ) resistor r=2.4
+Clo (lo 0 ) capacitor c=300f
+Chi (hi 0 ) capacitor c=300f
+U (ip im trk cc fc reg hi lo cm b0 b1 b2 b3 b4 b5 b6 ) ADC35 
+simOptions options reltol=1e-5 vabstol=1e-6 iabstol=1e-12
+save b0 b1 b2 b3 b4 b5 b6
+tran1 tran stop=1033*T maxstep=0.25p strobeperiod=T strobedelay=26p strobeoutput=strobeonly

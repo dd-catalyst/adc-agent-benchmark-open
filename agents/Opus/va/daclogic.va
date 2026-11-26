@@ -1,0 +1,15 @@
+// MDAC bottom-plate switch drivers: cp = phih & d, cm = phih & !d (gate + driver delay).
+`include "constants.vams"
+`include "disciplines.vams"
+module daclogic(phih, d, cp, cm);
+  input phih, d; output cp, cm;
+  electrical phih, d, cp, cm;
+  parameter real td = 8e-12; parameter real tr = 5e-12; parameter real vdd = 1.0;
+  real h, dd;
+  analog begin
+    h  = (V(phih) > 0.5*vdd) ? 1 : 0;
+    dd = (V(d)    > 0.5*vdd) ? 1 : 0;
+    V(cp) <+ transition(h*dd*vdd, td, tr);
+    V(cm) <+ transition(h*(1-dd)*vdd, td, tr);
+  end
+endmodule
