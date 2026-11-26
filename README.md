@@ -1,4 +1,4 @@
-# ADC Agent Benchmark · 从高速互连研究芯片–LLM 递归自我改进
+# 四个 Agent 设计 6 GS/s、7 位 ADC：一次工程任务实测
 
 **如果大语言模型能设计出更好的集群互连芯片，受益于这些芯片的下一代模型，会不会也更擅长设计芯片？** 这就是本项目想检验的芯片–LLM 递归自我改进（Hardware–AI Recursive Self-Improvement，RSI）。
 
